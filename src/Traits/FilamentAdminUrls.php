@@ -27,6 +27,17 @@ trait FilamentAdminUrls
             return null;
         }
 
+        $pages = $modelResource::getPages();
+
+        // if custom input fails go back to edit
+        if (! array_key_exists($action, $pages)) {
+            $action = 'edit';
+        }
+
+        if (! array_key_exists($action, $pages)) {
+            return null;
+        }
+
         return $modelResource::getUrl($action, ['record' => $this]);
     }
 
