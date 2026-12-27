@@ -3,8 +3,13 @@ includes:
 
 parameters:
     level: 5
+    configDirectories:
+        - %currentWorkingDirectory%/config
+    stubFiles:
+        - stubs/FilamentMacroable.stub
     paths:
         - src
         - config
         - database
+        - tests/FilamentAdminUrlsTest.php
     tmpDir: build/phpstan

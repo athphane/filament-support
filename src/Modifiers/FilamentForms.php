@@ -91,7 +91,7 @@ class FilamentForms
         });
 
         TextInput::macro('hasSlugField', function (string $slug_field_name = 'slug') {
-            return $this->lazy()
+            return $this->live(onBlur: true)
                 ->afterStateUpdated(function ($state, callable $set, string $operation) use ($slug_field_name) {
                     if ($operation === 'create') {
                         $set($slug_field_name, Str::slug($state));

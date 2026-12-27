@@ -60,7 +60,7 @@ class CoordinateMap extends Entry
                 ];
 
                 $component->state($newState);
-            } elseif (! is_array($state) || ! isset($state->latitude) || ! isset($state->longitude)) {
+            } elseif (! is_array($state) || ! isset($state['lat'], $state['lng'])) {
                 $newState = [
                     'lat' => $this->defaultLatitude,
                     'lng' => $this->defaultLongitude,

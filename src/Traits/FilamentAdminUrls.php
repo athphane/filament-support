@@ -3,7 +3,6 @@
 namespace Athphane\FilamentSupport\Traits;
 
 use Filament\Facades\Filament;
-use Filament\Resources\Resource;
 
 trait FilamentAdminUrls
 {
@@ -19,7 +18,6 @@ trait FilamentAdminUrls
             return null;
         }
 
-        /** @var ?resource $modelResource */
         $modelResource = Filament::getModelResource($this);
 
         // If the model resource is not registered, return null

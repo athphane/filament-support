@@ -2,6 +2,13 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.3.0 - 2026-12-28
+
+- Update Filament and its Media Library plugin to ^5.12.7 and Laravel Package Tools to ^1.93.3.
+- Test Laravel 12 and 13 with Testbench 10 and 11. Laravel 11 users should stay on v1.2.0.
+- Preserve saved latitude and longitude arrays when loading forms and infolists.
+- Use Filament’s live-on-blur API for slug updates.
+
 ## v1.0.0 - 2026-02-25
 
 ### Features

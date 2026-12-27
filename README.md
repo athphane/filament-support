@@ -9,6 +9,8 @@ Helper traits, base component configs, and shared utilities for Filament.
 
 ## Installation
 
+Version 1.3 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
+
 You can install the package via composer:
 
 ```bash

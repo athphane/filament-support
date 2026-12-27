@@ -6,7 +6,6 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\Support\Htmlable;
 
 enum PublishStatuses: string implements HasColor, HasIcon, HasLabel
 {
@@ -15,7 +14,7 @@ enum PublishStatuses: string implements HasColor, HasIcon, HasLabel
     case PUBLISHED = 'published';
     case REJECTED = 'rejected';
 
-    public function getColor(): string|array|null
+    public function getColor(): string
     {
         return match ($this) {
             self::DRAFT => 'dark',
@@ -25,7 +24,7 @@ enum PublishStatuses: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getLabel(): string|Htmlable|null
+    public function getLabel(): string
     {
         return match ($this) {
             self::DRAFT => 'Draft',
@@ -35,7 +34,7 @@ enum PublishStatuses: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): string|null|\BackedEnum|Htmlable
+    public function getIcon(): Heroicon
     {
         return match ($this) {
             self::DRAFT => Heroicon::OutlinedPencil,
