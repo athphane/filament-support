@@ -2,6 +2,12 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.4.0 - 2026-12-29
+
+- Add `MediaUpload` with explicit collection support, disk-based visibility, Filament filename generation and a configurable 10 MiB limit. Existing `SpatieMediaLibraryFileUpload` fields retain their v1.3 behavior.
+- Add `ImageUpload`, `GalleryUpload`, `DocumentUpload` and `AdditionalDocuments` with shared MIME lists and project defaults.
+- Add opt-in PDF previews through the optional `asmit/filament-upload` ^2.0 package. See [Media Library uploads](README.md#media-library-uploads).
+
 ## v1.3.0 - 2026-12-28
 
 - Update Filament and its Media Library plugin to ^5.12.7 and Laravel Package Tools to ^1.93.3.

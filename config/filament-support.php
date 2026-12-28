@@ -8,4 +8,27 @@ return [
         'infolists' => env('FILAMENT_SUPPORT_MODIFIER_INFOLISTS', true),
         'summarizers' => env('FILAMENT_SUPPORT_MODIFIER_SUMMARIZERS', true),
     ],
+
+    'uploads' => [
+        // Sizes are in KiB. A null disk follows media-library.disk_name.
+        'disk' => null,
+        'max_size' => 10240,
+        'preserve_filenames' => false,
+        'downloadable' => true,
+        'openable' => true,
+        'previewable' => true,
+        'images' => [
+            'max_size' => 5120,
+            'mime_types' => ['image/jpeg', 'image/png', 'image/webp'],
+        ],
+        'gallery' => [
+            'max_files' => 10,
+            'reorderable' => true,
+        ],
+        'documents' => [
+            'max_size' => null, // Inherit uploads.max_size.
+            'pdf_preview' => false,
+            'mime_types' => ['application/pdf', 'image/jpeg', 'image/png'],
+        ],
+    ],
 ];

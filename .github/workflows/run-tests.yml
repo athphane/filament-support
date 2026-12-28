@@ -58,3 +58,9 @@ jobs:
 
       - name: Execute tests
         run: vendor/bin/pest --ci
+
+      - name: Test optional PDF previews with Asmit
+        if: matrix.php == 8.4 && matrix.laravel == '13.*' && matrix.stability == 'prefer-stable'
+        run: |
+          composer require --dev "asmit/filament-upload:^2.0" --no-interaction --prefer-dist
+          vendor/bin/pest --ci tests/UploadsTest.php

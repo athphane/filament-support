@@ -18,7 +18,17 @@ jobs:
         with:
           ref: main
 
+      - name: Check for an existing release entry
+        id: changelog
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if grep -Fqx "## $TAG" CHANGELOG.md || grep -F "## $TAG - " CHANGELOG.md; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Update Changelog
+        if: steps.changelog.outputs.exists != 'true'
         uses: stefanzweifel/changelog-updater-action@v1
         with:
           latest-version: ${{ github.event.release.name }}

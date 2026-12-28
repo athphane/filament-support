@@ -9,7 +9,7 @@ Helper traits, base component configs, and shared utilities for Filament.
 
 ## Installation
 
-Version 1.3 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
+Version 1.4 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
 
 You can install the package via composer:
 
@@ -79,15 +79,101 @@ use Athphane\FilamentSupport\Forms\Components\PublishStatusSelect;
 PublishStatusSelect::make('status');
 ```
 
-#### SpatieMediaLibraryFileUpload (Form Component)
+#### Media Library uploads
 
-Enhanced file upload with automatic disk configuration.
+Version 1.4 adds five opt-in fields. Existing `SpatieMediaLibraryFileUpload` fields and subclasses keep their 1.3 behavior, even when you configure `uploads`. You can adopt the new fields one at a time without republishing the configuration.
+
+Use these fields with a model that implements Spatie’s `HasMedia` contract. The field name identifies the media collection unless you supply a collection name or closure.
 
 ```php
-use Athphane\FilamentSupport\Forms\Components\SpatieMediaLibraryFileUpload;
+use Athphane\FilamentSupport\Forms\Components\AdditionalDocuments;
+use Athphane\FilamentSupport\Forms\Components\DocumentUpload;
+use Athphane\FilamentSupport\Forms\Components\GalleryUpload;
+use Athphane\FilamentSupport\Forms\Components\ImageUpload;
+use Athphane\FilamentSupport\Forms\Components\MediaUpload;
 
-SpatieMediaLibraryFileUpload::make('attachment');
+MediaUpload::make('attachment')->collection('files');
+ImageUpload::make('cover')->maxSize(2048);
+GalleryUpload::make('photos')->maxFiles(6);
+DocumentUpload::make('proof')->disk('vault')->downloadable(false);
+AdditionalDocuments::make();
+AdditionalDocuments::make('supporting_files')->collection(fn (): string => 'evidence');
 ```
+
+| Field | Accepted files by default | Limits and layout |
+| --- | --- | --- |
+| `MediaUpload` | No additional MIME restriction | Single, 10 MiB |
+| `ImageUpload` | JPEG, PNG, WebP | Single, 5 MiB |
+| `GalleryUpload` | Same as images | Reorderable grid, up to 10 images, 5 MiB each |
+| `DocumentUpload` | PDF, JPEG, PNG | Single, 10 MiB |
+| `AdditionalDocuments` | Same as documents | Reorderable grid, 10 MiB each, no package count limit |
+
+`AdditionalDocuments::make()` uses `additional_documents` for both the field and collection. Pass a name to change both. Keep model limits, conversions and application-specific validation in the application.
+
+##### Project defaults
+
+Field methods override project settings, which override the package defaults. Add any of these keys alongside `modifiers` in `config/filament-support.php`. File sizes use KiB. PHP, Livewire and Media Library limits still apply.
+
+```php
+'uploads' => [
+    'disk' => null, // Use media-library.disk_name, including private disks.
+    'max_size' => 10240,
+    'preserve_filenames' => false,
+    'downloadable' => true,
+    'openable' => true,
+    'previewable' => true,
+    'images' => [
+        'max_size' => 5120,
+        'mime_types' => ['image/jpeg', 'image/png', 'image/webp'],
+    ],
+    'gallery' => [
+        'max_files' => 10,
+        'reorderable' => true,
+    ],
+    'documents' => [
+        'max_size' => null, // Inherit uploads.max_size.
+        'mime_types' => ['application/pdf', 'image/jpeg', 'image/png'],
+        'pdf_preview' => false,
+    ],
+],
+```
+
+Visibility follows the selected disk’s `visibility` setting and defaults to private when absent. Use `->visibility('private')` or `->visibility('public')` to override it. Set `->disk()` explicitly for collections that use a different disk from the project default.
+
+Reuse the same MIME lists inside your model’s `registerMediaCollections()` method. A field’s `acceptedFileTypes()` override applies only to that field.
+
+```php
+use Athphane\FilamentSupport\Support\Media\AllowedMimeTypes;
+
+public function registerMediaCollections(): void
+{
+    $this->addMediaCollection('photos')->acceptsMimeTypes(AllowedMimeTypes::images());
+    $this->addMediaCollection('additional_documents')->acceptsMimeTypes(AllowedMimeTypes::documents());
+}
+```
+
+##### Optional PDF previews
+
+Install the viewer in the application and publish its assets.
+
+```bash
+composer require asmit/filament-upload:^2.0
+php artisan filament:assets
+```
+
+```php
+DocumentUpload::make('proof')->enablePdfPreview(height: 400, toolbar: false, zoomLevel: 100);
+AdditionalDocuments::make()->disablePdfPreview();
+```
+
+Set `uploads.documents.pdf_preview` to `true` to enable the viewer for both document fields by default. Use `disablePdfPreview()` to keep Filament’s native renderer on an individual field. The package only wraps enabled fields. The viewer respects `previewable(false)`. Asmit registers its plugin and options with FilePond globally, so fields on the same page may share viewer settings.
+
+##### Switching a field to MediaUpload
+
+- Replace the package’s `SpatieMediaLibraryFileUpload` import and field class with `MediaUpload` or a specialized field. The original component always uses the field name for its collection. The new fields honor explicit `collection()` values. Existing media stays in its original collection and disk. Keep the old name and disk explicitly where needed.
+- Filament generates storage names at every filename length. The old 26-character cutoff is gone. Use `preserveFilenames()` for original names or `getUploadedFileNameForStorageUsing()` for a custom naming callback. Only preserve untrusted filenames on storage where they cannot be executed.
+- Check the new size limits and open, download and preview defaults. Merge the desired `uploads` keys into published config and refresh cached configuration.
+- Replace equivalent application wrappers and PDF macros with the package fields after checking local rules. Applications that previously preserved additional document names must opt in. Keep business rules and conversions in the app.
 
 #### CoordinateMap (Infolist Component)
 

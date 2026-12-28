@@ -12,4 +12,5 @@ parameters:
         - config
         - database
         - tests/FilamentAdminUrlsTest.php
+        - tests/UploadsTest.php
     tmpDir: build/phpstan
