@@ -2,6 +2,13 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.5.0 - 2026-12-29
+
+- Generate filtered resource links, apply panel search shortcuts and use `hiddenOnRelationManager()` on any table column.
+- Filter tables by inclusive date ranges or share selected records using `filter_ids`.
+- Use application enums with publishing selects and toggle buttons. Existing selects retain their policy defaults.
+- Build a Chart.js dataset from a single iterable of counts with optional label formatting and cycling colors.
+
 ## v1.4.0 - 2026-12-29
 
 - Add `MediaUpload` with explicit collection support, disk-based visibility, Filament filename generation and a configurable 10 MiB limit. Existing `SpatieMediaLibraryFileUpload` fields retain their v1.3 behavior.

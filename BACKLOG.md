@@ -9,28 +9,26 @@ The minor versions below are targets. Keep new behavior opt-in throughout v1. Ea
 - [x] **Implement the presets.** Cover `ImageUpload`, `GalleryUpload`, `DocumentUpload` and `AdditionalDocuments` with shared MIME lists, partial project configuration, validation, file counts and reorderable grids.
 - [x] **Verify optional PDF previews.** Test with and without Asmit, including the missing-dependency message and per-field opt-out. Check 400 px previews on desktop and mobile, mixed images and PDFs, reordering, removal and grid reset.
 - [ ] **Review dependency advisories.** Composer reported four advisories across `egulias/email-validator`, `league/commonmark` and `nette/php-generator` with and without Asmit. Check patched versions in a clean install, rerun `composer audit` and verify consumer lockfiles.
-- [ ] **Release v1.4.0 after validation.** Document adoption and unchanged legacy behavior. Run Pint, PHPStan and Pest, check Laravel 12 and 13 CI, then tag and verify a clean Composer install under the existing `^1.3` constraint.
+- [x] **Release v1.4.0.** Published on Packagist after Laravel 12 and 13 CI passed.
 
 ### Consumer adoption after publication
 
-- [ ] **Isles Consulting.** Replace the temporary path repository and development constraint with the published package. Regenerate the lockfile and verify a clean install without a symlink. Exercise all 11 migrated resources, including private receipts, filename preservation, invalid types, PDF previews and persisted gallery order. Remove redundant local upload fields and preview registration.
-- [ ] **Athfan.** Replace the local upload copy with the package’s legacy field first. Check posts, categories, portfolio and tech stack forms against existing media. Adopt new presets per field after checking filenames, collections, MIME types and size limits. Remove the unused local admin URL trait after verifying callers.
+- [x] **Isles Consulting uploads.** Migrated 11 resources to the published v1.4.0 package in [PR #27](https://github.com/athphane/isles-consulting/pull/27).
 
-## v1.5 — Resource and panel helpers
+## v1.5.0 — Shared Filament helpers
 
-- [ ] **Filtered resource URLs.** Add `HasFilteredResourceUrls` using Filament’s `filters` alias. Wrap scalar values and preserve explicit multi-select, toggle and custom state. Test destination list hydration. Replace both app helpers and verify Athfan category links and Isles company statistics.
-- [ ] **Relation manager visibility.** Extend `hiddenOnRelationManager()` to other column types without overwriting app macros. Test text and image columns, single and multiple managers, ordinary lists and disabled modifiers. Retire Isles’ duplicate registration.
-- [ ] **Search shortcuts.** Add an opt-in panel helper for Command+K and Ctrl+K. Test platform suffixes and unknown platforms. Replace both provider snippets without changing SPA or authentication settings.
+- [x] **Filtered resource URLs.** Map scalar and explicit filter states to Filament’s `filters` alias and test list hydration.
+- [x] **Relation manager visibility.** Support any table column and preserve application macros.
+- [x] **Search shortcuts.** Opt in per panel with a platform-specific hint.
+- [x] **Date ranges.** Support one column or an allowlist, inclusive boundaries and removable indicators.
+- [x] **Selected records.** Support `filter_ids` links, bulk selection, clearing and scoped queries with custom keys and UUIDs.
+- [x] **Publishing controls.** Support application enums, toggle buttons, select presets and policy defaults.
+- [x] **Chart datasets.** Consume counts once and support custom labels and cycling palettes.
 
-## v1.6 — Table filters
+### Consumer follow-up
 
-- [ ] **Date ranges.** Support a single column or a selectable allowlist, inclusive one-sided and two-sided bounds, and removable indicators. Test invalid columns, empty state and existing query constraints. Migrate Isles tables while retaining parity with its MCP queries.
-- [ ] **Selected records.** Add table filtering, bulk selection and clear actions compatible with existing `filter_ids` links. Preserve other parameters and authorization scopes. Test UUIDs, custom keys, malformed input and selection limits across Isles invoices, expenses, payments and quotations.
-
-## v1.7 — Forms and widgets
-
-- [ ] **Publishing controls.** Add toggle buttons and configurable select presets accepting application enums. Preserve existing casts, labels and policy defaults. Test draft defaults, both authorization outcomes and editing existing records.
-- [ ] **Chart datasets.** Build labels and values from one query result. Test empty data, custom labels and palette overflow. Migrate Athfan visit charts while keeping aggregation and reporting periods in the app.
+- [ ] **Athfan.** Adopt the published package, replace duplicate uploads and resource helpers, verify category links, search, publication defaults and visit charts. Preserve existing media and application rules.
+- [ ] **Isles Consulting.** Migrate resource links, panel shortcuts and relation manager visibility. Replace local date and ID filters while retaining MCP query parity and old links. Verify company statistics and invoice, expense, payment and quotation lists.
 
 ## Deferred until a major release is justified
 

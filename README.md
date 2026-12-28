@@ -9,7 +9,7 @@ Helper traits, base component configs, and shared utilities for Filament.
 
 ## Installation
 
-Version 1.4 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
+Version 1.5 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
 
 You can install the package via composer:
 
@@ -55,6 +55,86 @@ The package provides automatic configuration for Filament components:
 - **Infolists**: Title case labels, enum display macro
 - **Summarizers**: Default money summarizer
 
+### Filtered links and table columns
+
+Add `Athphane\FilamentSupport\Traits\HasFilteredResourceUrls` to a resource or your shared resource base. The helper uses the index page’s `filters` query parameter. Scalars become single-select values. Arrays pass through as the filter’s complete state.
+
+```php
+PostResource::getUrlWithFilters([
+    'category' => 42,
+    'tags' => ['values' => [3, 7]],
+    'featured' => ['isActive' => true],
+    'created_at' => ['date_from' => '2026-01-01'],
+]);
+```
+
+With table modifiers enabled, any column can use `hiddenOnRelationManager()`. Pass one manager class or an array. The package preserves an existing column macro with this name.
+
+```php
+ImageColumn::make('author.avatar')
+    ->hiddenOnRelationManager(PostsRelationManager::class);
+```
+
+### Search shortcuts
+
+In a panel provider, call `GlobalSearchShortcuts::apply($panel)` to set Command+K and Ctrl+K bindings for that panel. The search field shows the matching shortcut on macOS, Windows and Linux. Unknown platforms get no hint.
+
+```php
+use Athphane\FilamentSupport\Support\GlobalSearchShortcuts;
+
+return GlobalSearchShortcuts::apply($panel)->id('admin');
+```
+
+### Date ranges
+
+Use the filter name as the date column or supply a list of allowed column names and labels. Either boundary can be omitted. Both are inclusive and have independent indicators. A selectable range needs a valid column before it filters records.
+
+```php
+use Athphane\FilamentSupport\Tables\Filters\DateRangeFilter;
+
+$table->filters([
+    DateRangeFilter::make('created_at'),
+    DateRangeFilter::make('date_filter')->dateColumns([
+        'issued_at' => 'Issued',
+        'paid_at' => 'Paid',
+    ]),
+]);
+```
+
+For links to a selectable range, provide `date_filter` (the column), `date_from` and `date_until` inside that filter’s state. Use calendar dates such as `2026-01-01`.
+
+### Filter by selected records
+
+Add this trait to an Eloquent resource’s list page. It registers the `filter` bulk action and the `clear-filter-ids` toolbar action. Remove any previous actions with those names and any duplicate request-based ID scope.
+
+```php
+use Athphane\FilamentSupport\Tables\Concerns\HasSelectedRecordsFilter;
+use Filament\Resources\Pages\ListRecords;
+
+class ListInvoices extends ListRecords
+{
+    use HasSelectedRecordsFilter;
+
+    protected static string $resource = InvoiceResource::class;
+}
+```
+
+Select rows and choose **Filter selected records** to share a link such as `?filter_ids=12,34`. The existing resource query and table filters still apply. Clearing the selection removes just the ID restriction. Malformed or oversized selections return no rows. The default limit is 100 keys. Override `protected function getSelectedRecordsFilterLimit(): int` to adjust it. Account for URL length when using UUIDs.
+
+### Chart datasets
+
+Pass the result of one grouped query to `ChartData` in your widget’s `getData()`. Labels and counts stay in input order. Background and border palettes cycle independently. Omit `palette()` to keep Chart.js defaults.
+
+```php
+use Athphane\FilamentSupport\Support\Charts\ChartData;
+
+return ChartData::fromCounts(['desktop' => 20, 'mobile' => 31])
+    ->label('Visits')
+    ->formatLabelsUsing(fn (string $label) => str($label)->title())
+    ->palette(['#2563eb', '#16a34a'])
+    ->toArray();
+```
+
 ### Components
 
 #### Coordinate (Form Component)
@@ -69,14 +149,19 @@ Coordinate::make('coordinates')
     ->mapHeight(500);
 ```
 
-#### PublishStatusSelect (Form Component)
+#### Publishing controls
 
-A dropdown for content publishing status.
+The select keeps its policy-based default. Inline toggle buttons default to draft. Use `statuses()` to set the draft and published cases of your application’s backed enum. All its cases appear as options. Use `defaultUsingPublishPolicy()` to check the current user’s publish ability or `default()` to set an explicit value. Enforce authorization separately when saving.
 
 ```php
 use Athphane\FilamentSupport\Forms\Components\PublishStatusSelect;
+use Athphane\FilamentSupport\Forms\Components\PublishStatusToggleButtons;
 
 PublishStatusSelect::make('status');
+
+PublishStatusToggleButtons::make('status')
+    ->statuses(ArticleStatus::Writing, ArticleStatus::Live)
+    ->defaultUsingPublishPolicy();
 ```
 
 #### Media Library uploads

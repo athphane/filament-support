@@ -13,4 +13,9 @@ parameters:
         - database
         - tests/FilamentAdminUrlsTest.php
         - tests/UploadsTest.php
+        - tests/ChartDataTest.php
+        - tests/PublishingTest.php
+        - tests/ResourceHelpersTest.php
+        - tests/TableFiltersTest.php
+        - tests/TableIntegrationTest.php
     tmpDir: build/phpstan

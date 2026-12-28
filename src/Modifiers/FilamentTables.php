@@ -6,10 +6,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Enums\IconPosition;
+use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Arr;
 
 class FilamentTables
 {
@@ -25,17 +25,11 @@ class FilamentTables
             $filter->native(false);
         });
 
-        TextColumn::macro('hiddenOnRelationManager', function (string|array $relationManager) {
-            return $this->hidden(function ($livewire) use ($relationManager) {
-                foreach (Arr::wrap($relationManager) as $relationManager) {
-                    if ($livewire instanceof $relationManager) {
-                        return true;
-                    }
-                }
-
-                return false;
+        if (! Column::hasMacro('hiddenOnRelationManager')) {
+            Column::macro('hiddenOnRelationManager', function (string|array $relationManager): Column {
+                return $this->hiddenOn($relationManager);
             });
-        });
+        }
 
         // TextColumn::macro('defaultMoney', function () {
         //     return $this->money(settings('app', 'currency'));
