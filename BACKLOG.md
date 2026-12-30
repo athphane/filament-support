@@ -34,7 +34,7 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 
 - [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications lock filament-support v1.5.0.
 - [x] **Patch critical dependencies locally.** Updated [Livewire to 4.4.14](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p) in all three checkouts and [Symfony PSR HTTP Message Bridge to 8.2.3](https://symfony.com/cve-2026-149647) in Isles. Composer reported zero critical advisories in all three lockfiles. The package excludes affected Livewire releases.
-- [ ] **Publish the Livewire constraint.** Both applications deployed the critical fixes directly. Include the package constraint in the next release.
+- [x] **Publish the Livewire constraint.** v1.5.1 excludes affected Livewire versions. Both applications deployed the critical fixes directly.
 - [x] **Triage remaining advisories.** Updated the local package lockfile for egulias/email-validator, league/commonmark, nette/php-generator and openspout/openspout. Composer found no remaining advisories. The lockfile is ignored, so downstream applications need their own lockfile updates.
 - [ ] **Roll out the remaining application fixes.** Deploy the validated Athfan and Isles lockfiles and verify production dependencies with Composer audit.
 

@@ -2,6 +2,11 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.5.1 - 2026-12-31
+
+- Exclude Livewire 4.3.2 through 4.4.13 in Composer. Applications on affected versions should upgrade to Livewire 4.4.14 or later. See the [Livewire security advisory](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p).
+- Raise minimum versions for development tools. Laravel 12 and 13 remain supported.
+
 ## v1.5.0 - 2026-12-29
 
 - Generate filtered resource links, apply panel search shortcuts and use `hiddenOnRelationManager()` on any table column.
