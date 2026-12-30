@@ -1,6 +1,6 @@
 # Filament Support backlog
 
-The minor versions below are targets. Keep new behavior opt-in throughout v1. Each package feature needs usage examples and regression tests before release.
+Keep new behavior opt-in throughout v1. Each package feature needs usage examples and regression tests before release.
 
 ## v1.4.0 — Uploads
 
@@ -8,7 +8,6 @@ The minor versions below are targets. Keep new behavior opt-in throughout v1. Ea
 - [x] **Implement the new upload fields.** Derive `MediaUpload` directly from Filament’s Spatie field. Verify private and public disks, explicit collections and closures, generated and preserved names, callbacks, limits and field overrides.
 - [x] **Implement the presets.** Cover `ImageUpload`, `GalleryUpload`, `DocumentUpload` and `AdditionalDocuments` with shared MIME lists, partial project configuration, validation, file counts and reorderable grids.
 - [x] **Verify optional PDF previews.** Test with and without Asmit, including the missing-dependency message and per-field opt-out. Check 400 px previews on desktop and mobile, mixed images and PDFs, reordering, removal and grid reset.
-- [ ] **Review dependency advisories.** Composer reported four advisories across `egulias/email-validator`, `league/commonmark` and `nette/php-generator` with and without Asmit. Check patched versions in a clean install, rerun `composer audit` and verify consumer lockfiles.
 - [x] **Release v1.4.0.** Published on Packagist after Laravel 12 and 13 CI passed.
 
 ### Consumer adoption after publication
@@ -24,11 +23,19 @@ The minor versions below are targets. Keep new behavior opt-in throughout v1. Ea
 - [x] **Selected records.** Support `filter_ids` links, bulk selection, clearing and scoped queries with custom keys and UUIDs.
 - [x] **Publishing controls.** Support application enums, toggle buttons, select presets and policy defaults.
 - [x] **Chart datasets.** Consume counts once and support custom labels and cycling palettes.
+- [x] **Release v1.5.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.5.0) and Packagist after all 12 CI matrix jobs passed.
 
-### Consumer follow-up
+### Consumer adoption
 
-- [ ] **Athfan.** Adopt the published package, replace duplicate uploads and resource helpers, verify category links, search, publication defaults and visit charts. Preserve existing media and application rules.
-- [ ] **Isles Consulting.** Migrate resource links, panel shortcuts and relation manager visibility. Replace local date and ID filters while retaining MCP query parity and old links. Verify company statistics and invoice, expense, payment and quotation lists.
+- [x] **Athfan.** [Merged the migration](https://github.com/athphane/athfan.com/commit/83c40cd) for uploads, category links, search shortcuts, publishing controls and visit charts. All 104 local Filament tests passed.
+- [x] **Isles Consulting.** [Merged PR #28](https://github.com/athphane/isles-consulting/pull/28) for resource links, panel shortcuts, column visibility, date and selected-record filters, and publishing controls. All 1,406 CI tests passed.
+
+## Dependency maintenance
+
+- [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications lock filament-support v1.5.0.
+- [x] **Patch critical dependencies locally.** Updated [Livewire to 4.4.14](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p) in all three checkouts and [Symfony PSR HTTP Message Bridge to 8.2.3](https://symfony.com/cve-2026-149647) in Isles. Composer reported zero critical advisories in all three lockfiles. The package excludes affected Livewire releases.
+- [ ] **Roll out security updates.** Publish the package constraint and deploy both updated application lockfiles. Verify the installed versions after deployment.
+- [ ] **Triage remaining advisories.** Prioritize production dependencies, verify affected features and group compatible updates by project.
 
 ## Deferred until a major release is justified
 
