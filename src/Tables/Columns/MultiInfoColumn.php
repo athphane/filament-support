@@ -4,15 +4,18 @@ namespace Athphane\FilamentSupport\Tables\Columns;
 
 use Closure;
 use Filament\Facades\Filament;
-use Filament\Resources\Resource;
+use Filament\Resources\Resource as FilamentResource;
 use Filament\Support\Concerns\CanWrap;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\Column;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 use InvalidArgumentException;
+use ReflectionMethod;
 
 /** Display two lines of content or a pair of related records. */
 class MultiInfoColumn extends Column
@@ -73,7 +76,7 @@ class MultiInfoColumn extends Column
         return $this;
     }
 
-    /** @param class-string<resource> $resource */
+    /** @param class-string<FilamentResource> $resource */
     protected function relationshipUrl(string $resource, Model $model, ?string $page): ?string
     {
         if ($page === null || ! $resource::canAccess()) {
@@ -86,15 +89,23 @@ class MultiInfoColumn extends Column
             return null;
         }
 
-        if ($page === 'edit' && $resource::hasPage('edit') && $resource::canEdit($model)) {
-            return $resource::getUrl('edit', ['record' => $key]);
+        if ($page === 'edit' && (! $resource::hasPage('edit') || ! $resource::canEdit($model))) {
+            if (! $this->viewWhenEditDenied) {
+                return null;
+            }
+            $page = 'view';
         }
 
-        if (($page === 'view' || $this->viewWhenEditDenied) && $resource::hasPage('view') && $resource::canView($model)) {
-            return $resource::getUrl('view', ['record' => $key]);
+        if ($page === 'view' && (! $resource::hasPage('view') || ! $resource::canView($model))) {
+            return null;
         }
 
-        return null;
+        try {
+            return $resource::getUrl($page, ['record' => $key]);
+        } catch (UrlGenerationException) {
+            // A nested resource may also require a parent key that this row cannot supply.
+            return null;
+        }
     }
 
     /** Select the display attribute for each related record. */
@@ -153,13 +164,63 @@ class MultiInfoColumn extends Column
         if ($this->relationships === null) {
             $query = parent::applyEagerLoading($query);
         } else {
-            $query->with($this->description === null ? $this->relationships : [$this->relationships[0]]);
+            $paths = [];
+            foreach ($this->relationships as $index => $relationship) {
+                if ($index === 1 && $this->description !== null) {
+                    continue;
+                }
+
+                $paths[] = $this->titleRelationshipPath($query->getModel(), $relationship, $this->titleAttributes[$index]);
+            }
+            $query->with($paths);
         }
 
         // Eloquent adds unconstrained parent entries for dotted paths. Keep the original callbacks.
         $query->setEagerLoads($existing + $query->getEagerLoads());
 
         return $query;
+    }
+
+    /** Follow relationship prefixes only, leaving JSON keys and accessors for data_get(). */
+    private function titleRelationshipPath(Model $model, string $relationship, string $attribute): string
+    {
+        if (! str_contains($attribute, '.')) {
+            return $relationship;
+        }
+
+        $segments = explode('.', $relationship.'.'.$attribute);
+        array_pop($segments);
+        $path = [];
+
+        foreach ($segments as $segment) {
+            if ($model->hasAttribute($segment) || method_exists(Model::class, $segment) || ! $model->isRelation($segment)) {
+                break;
+            }
+
+            // An uncast JSON column may share its name with a model helper.
+            if (method_exists($model, $segment)) {
+                $method = new ReflectionMethod($model, $segment);
+                if (! $method->isPublic() || $method->getNumberOfRequiredParameters() > 0) {
+                    break;
+                }
+            }
+
+            $relation = $model->{$segment}();
+            if (! $relation instanceof Relation) {
+                break;
+            }
+
+            $path[] = $segment;
+            if ($relation instanceof MorphTo) {
+                break;
+            }
+
+            $model = $relation->getRelated();
+        }
+
+        $resolved = implode('.', $path);
+
+        return str_starts_with($resolved, $relationship.'.') ? $resolved : $relationship;
     }
 
     /**

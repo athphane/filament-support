@@ -6,3 +6,4 @@ mkdir -p build/benchmark
 for src in Actions/ResourceAction Actions/EditResourceAction Actions/ViewOnWebsiteAction Tables/Columns/MultiInfoColumn; do
     git show "v1.6.0:src/$src.php" | sed 's/^namespace Athphane/namespace Baseline\\Athphane/' > "build/benchmark/${src##*/}.php"
 done
+git show 'v1.7.0:src/Support/StatusTabs.php' | sed 's/^namespace Athphane/namespace Baseline\\Athphane/' > build/benchmark/StatusTabs.php

@@ -66,7 +66,15 @@ includes:
     - vendor/athphane/filament-support/extension.neon
 ```
 
-For editor completion, index `vendor/athphane/filament-support/stubs/FilamentMacros.stub` as PHP in your IDE. Keep it outside runtime autoloading. The declarations describe the default configuration. Disabling a modifier removes its runtime macros even if your editor still suggests them.
+If you previously indexed `stubs/FilamentMacros.stub` as PHP, remove that mapping. This PHPStan file can hide native methods in editors. For completion of both native methods and macros, optionally import a component from the package.
+
+```php
+use Athphane\FilamentSupport\Ide\TextInput;
+
+TextInput::make('title')->hasSlugField()->required();
+```
+
+The `Ide` namespace provides `TextInput`, `Textarea`, `Select`, `TextEntry`, `Tab`, `TextColumn` and `Sum`. These are subclasses. Keep your existing Filament imports if you rely on exact class names or container bindings for those classes. The declarations describe the default configuration. Disabling a modifier removes its runtime macros even if your editor still suggests them.
 
 | Component | Methods |
 | --- | --- |
@@ -95,7 +103,7 @@ public function getTabs(): array
 
 Tabs use backed enum values as keys and use Filament labels and icons when available. The unfiltered `all` tab has no count. Use `withAll(false)` to omit it or to allow a case with that key. Customize the column with `column('state')`, and limit cases with `only([...])` or `except([...])` using enum instances. Case order follows the enum declaration.
 
-Omit `countsUsing()` for no count queries. Otherwise supply an ungrouped, unpaginated Eloquent query scoped to the records this user may count, including tenant and soft-delete rules. Counts are independent of the active tab and table filters. Each new `get()` result shares one lazy grouped query across its badges. Missing statuses show zero. The callback should produce one row per record, since joins that duplicate records also inflate counts.
+Omit `countsUsing()` for no count queries. Otherwise supply an ungrouped, unpaginated Eloquent query scoped to the records this user may count, including tenant and soft-delete rules. Counts are independent of the active tab and table filters. Each new `get()` result shares one lazy query with a conditional count per visible case. Counts use the same database equality rules as tab filters, including case-insensitive comparisons. Missing statuses show zero. The callback should produce one row per record, since joins that duplicate records also inflate counts.
 
 ### Filtered links and table columns
 
@@ -191,7 +199,11 @@ MultiInfoColumn::make('title')
     ->rowTwo(fn ($record) => $record->excerpt);
 ```
 
-The relationship preset loads two to-one relationships and links each title to its authorized edit page in the current panel. Without an accessible edit page the title remains plain text. For custom rows, the primary value defaults to the column state. Use `rowOne()` to replace it and `description()` to take precedence over `rowTwo()`. Strings are escaped. Only pass trusted markup as `Htmlable`.
+The relationship preset loads two to-one relationships and links each title to its authorized edit page in the current panel. Without an accessible edit page the title remains plain text. This also applies when the page requires a parent route parameter the column cannot supply.
+
+Use `->titleAttributes('company.name', 'code')` to display the client’s company name. The column eager-loads nested relationships and respects existing query constraints. It stops at JSON attributes, accessors and polymorphic `MorphTo` relationships. Configure deeper polymorphic loads in the table query.
+
+For custom rows, the primary value defaults to the column state. Use `rowOne()` to replace it and `description()` to take precedence over `rowTwo()`. Strings are escaped. Only pass trusted markup as `Htmlable`.
 
 Choose destinations per relationship. Both rows default to edit. Use `null` to disable a link. The optional fallback tries an authorized view page when editing is unavailable. A view-only destination never redirects to edit. Custom resource pages require application-specific links.
 
@@ -249,12 +261,15 @@ RelationshipSelect::make('company_id')
     ->required();
 
 MoneyInput::make('price')->currency('MVR')->required();
+MoneyInput::make('balance')->currency('USD')->preserveDecimals();
 MoneyInput::make('adjustments')->currency(fn () => 'USD')->scale(3)->allowNegative();
 ```
 
 `RelationshipSelect` turns on search and preloading. Keep native relationship query constraints, validation and `multiple()` where applicable. For large lists use `preload(false)` to fetch search results on demand.
 
 `MoneyInput` accepts nonnegative amounts with at most two fractional digits by default. The currency prefix is display-only. Use `scale(0)` for whole numbers or `scale(null)` for unrestricted numeric precision. Review existing negative values and decimal precision before migrating. This field uses Filament’s native numeric casting and does not convert to minor units, exchange currencies or round stored values.
+
+Use `preserveDecimals()` to keep large amounts and trailing zeros as strings. Supply a decimal string (for example, from an Eloquent `decimal:2` cast) or an integer. This mode uses a text field with a decimal keyboard hint and rejects floats and scientific notation. Precision already lost to floating-point conversion cannot be recovered.
 
 #### Slugs and timestamps
 
@@ -275,7 +290,7 @@ With form modifiers enabled, the title populates `slug` on blur during creation.
 `Timestamps` displays read-only `created_at` and `updated_at` entries in forms or infolists. It defaults to absolute dates. Customize with `dateTime('Y-m-d')`, `attributes('created_on', 'changed_on')` or `labels('Added', 'Changed')`.
 
 
-Use a common placeholder for missing dates. Entry callbacks customize each native `TextEntry` after group defaults are applied, independently of display order.
+Use a common placeholder for missing dates or supply `->placeholder(fn (TextEntry $component) => $component->getLabel())`. Each entry evaluates the callback in its own context. Calling `getPlaceholder()` on the group uses the creation entry’s defaults even with `updatedFirst()`. Entry callbacks customize each native `TextEntry` after group defaults are applied, independently of display order.
 
 ```php
 Timestamps::make()

@@ -1,6 +1,6 @@
 <?php
 
-// Analysis and IDE declarations only. Do not require or autoload this file.
+// PHPStan only. Do not index as PHP, require or autoload this file.
 namespace Filament\Forms\Components;
 
 /** @method $this helper(string $helperText) */

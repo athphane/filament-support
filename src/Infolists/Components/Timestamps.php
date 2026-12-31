@@ -6,6 +6,7 @@ use Closure;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
 use Filament\Support\Concerns\HasPlaceholder;
+use Illuminate\Contracts\Support\Htmlable;
 
 /** Read-only creation and update timestamps for forms and infolists. */
 class Timestamps extends Group
@@ -47,6 +48,21 @@ class Timestamps extends Group
 
             return $component->updatedFirst ? [$updated, $created] : [$created, $updated];
         });
+    }
+
+    /** Resolve the shared placeholder in the creation entry's context, independent of display order. */
+    public function getPlaceholder(): string|Htmlable|null
+    {
+        if (! $this->placeholder instanceof Closure) {
+            return $this->placeholder;
+        }
+
+        $entry = $this->timestampEntry($this->createdAttribute, $this->createdLabel ?? __('Created'));
+        if ($this->hasContainer()) {
+            $entry->container($this->getContainer());
+        }
+
+        return $entry->getPlaceholder();
     }
 
     /** Display the update time before the creation time. */

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\HtmlString;
 use Livewire\LivewireServiceProvider;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 beforeEach(function (): void {
     app()->register(LivewireServiceProvider::class);
@@ -110,6 +111,50 @@ it('queries only the primary relationship when a description replaces the second
     expect($column->applyEagerLoading($query)->getEagerLoads())->toHaveKeys(['client', 'project']);
 });
 
+it('loads nested title relationships once while preserving the parent constraint', function (): void {
+    Filament::swap(new FilamentManager);
+    Filament::setCurrentPanel(Panel::make());
+    Schema::create('multi_info_records', function (Blueprint $table): void {
+        $table->id();
+        $table->integer('project_id');
+        $table->integer('client_id');
+        $table->string('name');
+    });
+    foreach (range(1, 5) as $id) {
+        MultiInfoRecord::query()->insert(['id' => $id, 'project_id' => $id, 'client_id' => $id, 'name' => "Client $id"]);
+    }
+
+    $query = MultiInfoRecord::query()->orderBy('id')->with(['project' => fn ($query) => $query->where('id', '<', 5)]);
+    $column = MultiInfoColumn::make('project_id')
+        ->relationships('project', 'client')
+        ->titleAttributes('client.name', 'project.name')
+        ->description('Details');
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    try {
+        $records = $column->applyEagerLoading($query)->get();
+        $labels = $records->map(fn (Model $record): mixed => $column->record($record)->getRows()[0]['text']);
+        expect($labels->all())->toBe(['Client 1', 'Client 2', 'Client 3', 'Client 4', 'Details'])
+            ->and(DB::getQueryLog())->toHaveCount(3);
+    } finally {
+        DB::disableQueryLog();
+    }
+});
+
+it('stops eager loading at JSON and accessor segments of a title', function (): void {
+    $column = MultiInfoColumn::make('project_id')
+        ->relationships('project', 'client')
+        ->titleAttributes('client.metadata.title', 'display.name');
+
+    $loads = $column->applyEagerLoading(MultiInfoRecord::query())->getEagerLoads();
+    expect(array_keys($loads))->toEqualCanonicalizing(['project', 'project.client', 'client']);
+
+    $column->titleAttributes('details.title', 'name');
+    expect(array_keys($column->applyEagerLoading(MultiInfoRecord::query())->getEagerLoads()))
+        ->toEqualCanonicalizing(['project', 'client']);
+});
+
 it('links authorized records by route key and displays restricted records as text', function (): void {
     $panel = Panel::make()->resources([MultiInfoResource::class]);
     Filament::swap(new FilamentManager);
@@ -169,6 +214,18 @@ it('prefers the resource key and skips missing keys', function (): void {
 class MultiInfoRecord extends Model
 {
     protected $guarded = [];
+
+    protected $casts = ['metadata' => 'array'];
+
+    public function details(string $key): string
+    {
+        return $key;
+    }
+
+    public function getDisplayAttribute(): array
+    {
+        return ['name' => 'Display name'];
+    }
 
     public function client(): BelongsTo
     {
@@ -275,3 +332,30 @@ it('leaves a missing view page unlinked even for editors', function (): void {
 
     expect(array_column($column->getRows(), 'url'))->toBe([null]);
 });
+
+it('renders plain text when authorized nested pages need a missing parent parameter', function (): void {
+    Filament::swap(new FilamentManager);
+    Filament::setCurrentPanel(Panel::make()->resources([MultiInfoViewResource::class]));
+    Route::get('parents/{parent}/clients/{record}', fn () => null)->name('clients.view');
+    Route::get('parents/{parent}/clients/{record}/edit', fn () => null)->name('clients.edit');
+    Route::getRoutes()->refreshNameLookups();
+
+    $record = (new MultiInfoRecord)
+        ->setRelation('client', new MultiInfoRecord(['name' => 'Acme', 'code' => 'acme', 'editable' => true]))
+        ->setRelation('project', new MultiInfoRecord(['name' => 'Office', 'code' => 'office', 'viewable' => true]));
+    $column = MultiInfoColumn::make('client_id')->record($record)
+        ->relationships('client', 'project')->viewWhenEditDenied();
+
+    $html = $column->toHtml();
+    expect($html)->toContain('Acme', 'Office')
+        ->and(str_contains($html, 'href='))->toBeFalse();
+});
+
+it('does not suppress a missing route registration', function (): void {
+    Filament::swap(new FilamentManager);
+    Filament::setCurrentPanel(Panel::make()->resources([MultiInfoResource::class]));
+    $record = (new MultiInfoRecord)
+        ->setRelation('client', new MultiInfoRecord(['name' => 'Acme', 'slug' => 'acme', 'editable' => true]))
+        ->setRelation('project', null);
+    MultiInfoColumn::make('client_id')->record($record)->relationships('client', 'project')->getRows();
+})->throws(RouteNotFoundException::class);

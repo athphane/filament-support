@@ -107,3 +107,20 @@ it('does not silently replace the all tab', function (): void {
     expect(fn () => $tabs->get())->toThrow(InvalidArgumentException::class)
         ->and($tabs->withAll(false)->get()['all']->getLabel())->toBe('Everything');
 });
+
+it('matches badge counts to database comparisons even for differently cased values', function (): void {
+    Schema::table('status_tab_records', function (Blueprint $table): void {
+        $table->string('state')->collation('NOCASE')->nullable();
+    });
+    StatusTabRecord::query()->where('status', 'pending')->update(['state' => 'PENDING']);
+    $tabs = StatusTabs::for(PublishStatuses::class)
+        ->column('state')
+        ->only([PublishStatuses::PENDING, PublishStatuses::DRAFT])
+        ->countsUsing(fn () => StatusTabRecord::query()->where('team_id', 1))
+        ->get();
+
+    $matching = $tabs['pending']->modifyQuery(StatusTabRecord::query()->where('team_id', 1))->count();
+    expect($matching)->toBe(1)
+        ->and($tabs['pending']->getBadge())->toBe((string) $matching)
+        ->and($tabs['draft']->getBadge())->toBe('0');
+});

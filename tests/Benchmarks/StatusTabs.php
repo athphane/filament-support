@@ -22,7 +22,9 @@ class BenchmarkProject extends Model
     use SoftDeletes;
 }
 
-it('compares five individual badge counts with one grouped count', function (): void {
+it('compares individual, grouped and conditional badge counts', function (): void {
+    require_once __DIR__.'/../../build/benchmark/StatusTabs.php';
+
     Schema::create('benchmark_projects', function (Blueprint $table): void {
         $table->id();
         $table->string('status')->index();
@@ -47,7 +49,9 @@ it('compares five individual badge counts with one grouped count', function (): 
 
             return $tabs;
         },
-        'grouped' => fn (): array => StatusTabs::for(BenchmarkProjectStatus::class)
+        'grouped' => fn (): array => Baseline\Athphane\FilamentSupport\Support\StatusTabs::for(BenchmarkProjectStatus::class)
+            ->countsUsing(fn () => BenchmarkProject::query())->get(),
+        'conditional' => fn (): array => StatusTabs::for(BenchmarkProjectStatus::class)
             ->countsUsing(fn () => BenchmarkProject::query())->get(),
     ];
 
@@ -76,7 +80,8 @@ it('compares five individual badge counts with one grouped count', function (): 
                 $samples[$name][] = $elapsed;
             }
         }
-        $variants = array_reverse($variants, true);
+        $first = array_key_first($variants);
+        $variants[$first] = array_shift($variants);
     }
 
     file_put_contents(__DIR__.'/../../build/status-tabs.json', json_encode($samples, JSON_THROW_ON_ERROR));

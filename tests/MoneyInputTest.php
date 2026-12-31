@@ -1,8 +1,13 @@
 <?php
 
 use Athphane\FilamentSupport\Forms\Components\MoneyInput;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
+use Livewire\LivewireServiceProvider;
 
 it('validates nonnegative amounts with at most two fractional digits by default', function (mixed $value, bool $valid): void {
     $field = MoneyInput::make('price')->container(Schema::make());
@@ -54,3 +59,71 @@ it('can require whole amounts or opt out of decimal limits', function (): void {
 it('rejects a negative decimal scale', function (): void {
     MoneyInput::make('price')->scale(-1);
 })->throws(InvalidArgumentException::class);
+
+function decimalMoneySchema(MoneyInput $field): Schema
+{
+    app()->register(LivewireServiceProvider::class);
+    $livewire = new class extends Component implements HasSchemas
+    {
+        use InteractsWithSchemas;
+
+        public array $data = [];
+    };
+
+    return Schema::make($livewire)->statePath('data')->components([$field]);
+}
+
+it('preserves decimal strings during hydration and validated submission', function (): void {
+    $field = MoneyInput::make('price')->preserveDecimals()->allowNegative();
+    $schema = decimalMoneySchema($field);
+
+    $schema->fill(['price' => '100000000000000.01']);
+    expect($field->getType())->toBe('text')
+        ->and($field->getInputMode())->toBe('decimal')
+        ->and($field->getRawState())->toBe('100000000000000.01')
+        ->and($schema->getState())->toBe(['price' => '100000000000000.01']);
+
+    foreach (['100000000000000.02', '-12345678901234567890.10', '0.00', '0', null] as $value) {
+        $field->rawState($value);
+        expect($schema->getState())->toBe(['price' => $value]);
+    }
+
+    $schema->fill(['price' => PHP_INT_MAX]);
+    expect($field->getRawState())->toBe((string) PHP_INT_MAX)
+        ->and($schema->getState())->toBe(['price' => (string) PHP_INT_MAX]);
+
+    $field->rawState('');
+    expect($schema->getState())->toBe(['price' => null]);
+});
+
+it('retains custom precision, trimming and character stripping in exact mode', function (): void {
+    $field = MoneyInput::make('price')->scale(null)->preserveDecimals()->stripCharacters(',');
+    $schema = decimalMoneySchema($field);
+    $schema->fill(['price' => ' 1,000.12345678901234567890 ']);
+
+    expect($schema->getState())->toBe(['price' => '1000.12345678901234567890']);
+});
+
+it('rejects invalid exact amounts on submission', function (mixed $value, ?int $scale): void {
+    $field = MoneyInput::make('price')->preserveDecimals()->scale($scale);
+    $schema = decimalMoneySchema($field);
+    $schema->fill(['price' => $value]);
+
+    expect(fn () => $schema->getState())->toThrow(ValidationException::class);
+})->with([
+    'negative' => ['-0.01', 2],
+    'too precise' => ['100000000000000.001', 2],
+    'invalid' => ['abc', 2],
+    'fractional' => ['0.1', 0],
+    'exponent' => ['1e10', null],
+    'lossy float' => [1.23, 2],
+]);
+
+it('can restore native number handling', function (): void {
+    $field = MoneyInput::make('price')->preserveDecimals()->preserveDecimals(false);
+    $schema = decimalMoneySchema($field);
+    $schema->fill(['price' => '1.20']);
+
+    expect($field->getType())->toBe('number')
+        ->and($schema->getState())->toBe(['price' => 1.2]);
+});

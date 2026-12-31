@@ -2,8 +2,10 @@
 
 namespace Athphane\FilamentSupport\Forms\Components;
 
+use Athphane\FilamentSupport\Forms\Components\Casts\DecimalStringCast;
 use Closure;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\StateCasts\Contracts\StateCast;
 use InvalidArgumentException;
 
 /** A numeric amount in the original currency units, without implicit rounding or conversion. */
@@ -13,11 +15,20 @@ class MoneyInput extends TextInput
 
     protected bool|Closure $allowsNegative = false;
 
+    protected bool $preservesDecimals = false;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->numeric()
+            ->inputMode('decimal')
+            ->rule('numeric', static fn (self $component): bool => $component->preservesDecimals)
+            ->rule('string', static fn (self $component): bool => $component->preservesDecimals)
+            ->rule(
+                'regex:/^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)\\z/',
+                static fn (self $component): bool => $component->preservesDecimals && $component->scale === null,
+            )
             ->minValue(static fn (self $component): ?int => $component->evaluate($component->allowsNegative) ? null : 0)
             ->step(static fn (self $component): string => match ($component->scale) {
                 null => 'any',
@@ -28,6 +39,32 @@ class MoneyInput extends TextInput
                 static fn (self $component): string => "decimal:0,{$component->scale}",
                 static fn (self $component): bool => $component->scale !== null,
             );
+    }
+
+    /** Keep exact decimal strings from the model through Livewire and back to storage. */
+    public function preserveDecimals(bool $condition = true): static
+    {
+        $this->preservesDecimals = $condition;
+
+        return $this;
+    }
+
+    /** Avoid both browser number coercion and Filament's float cast in exact mode. */
+    public function isNumeric(): bool
+    {
+        return ! $this->preservesDecimals && parent::isNumeric();
+    }
+
+    /** @return array<StateCast> */
+    public function getDefaultStateCasts(): array
+    {
+        $casts = parent::getDefaultStateCasts();
+
+        if ($this->preservesDecimals) {
+            $casts[] = new DecimalStringCast;
+        }
+
+        return $casts;
     }
 
     /** Display a currency code or symbol using the native prefix. */

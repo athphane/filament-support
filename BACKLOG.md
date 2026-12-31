@@ -63,6 +63,16 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Release v1.7.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.7.0) and Packagist after [all 12 compatibility jobs passed](https://github.com/athphane/filament-support/actions/runs/53011239057).
 - [x] **Consumer adoption.** Migrated both local applications to v1.7.0. Athfan uses four relationship selects. Isles uses 22 relationship selects, seven money inputs, 16 additional timestamp groups, five view fallbacks, grouped project badges and the PHPStan extension. The GST return view now reads the configured currency code without querying the currency table.
 
+## v1.7.1 — Compatibility and edge cases
+
+- [x] **Macro completion.** Keep native methods and package suggestions together and verify PHPStan separately.
+- [x] **Exact decimal input.** Add opt-in decimal string handling. Test large amounts, signs, precision, nulls and unchanged defaults.
+- [x] **Status badge accuracy.** Match the database's equality rules, preserve scopes and count visible cases in one query. Benchmark the change.
+- [x] **Nested relationship titles.** Eager-load nested model paths without overwriting constraints or mistaking JSON keys for relations.
+- [x] **Nested resource links.** Keep rows readable when a required parent route parameter is missing. Preserve authorization.
+- [x] **Timestamp callbacks.** Supply a consistent entry context for typed placeholders, including group-level access.
+- [ ] **Release v1.7.1.** Run the compatibility matrix and verify the published archive before consumer upgrades.
+
 ## Dependency maintenance
 
 - [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications used filament-support v1.5.0 at the time.

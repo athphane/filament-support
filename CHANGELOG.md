@@ -2,6 +2,15 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.7.1 - 2027-01-01
+
+- Offer optional `Ide` component subclasses for macro completion alongside native methods. Remove any manual PHP indexing of the PHPStan stub.
+- Add `MoneyInput::preserveDecimals()` to preserve exact decimal strings through form submission.
+- Match status badge counts to tab filters under case-insensitive database comparisons in one query.
+- Eager-load nested relationship titles in `MultiInfoColumn` while retaining query constraints.
+- Show plain text for related resources when a required parent route parameter is unavailable.
+- Resolve typed timestamp placeholder callbacks with a `TextEntry` when reading the group placeholder.
+
 ## v1.7.0 - 2026-12-31
 
 - Add searchable, preloaded `RelationshipSelect` fields and `MoneyInput` with configurable currency prefixes, decimal scale and signed values.

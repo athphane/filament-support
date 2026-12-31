@@ -94,3 +94,16 @@ it('escapes placeholder text and keeps the default empty when no placeholder is 
     [$entry] = timestampTestEntries($plain);
     expect($entry->getPlaceholder())->toBeNull();
 });
+
+it('resolves a group placeholder against the creation entry even when reordered', function (): void {
+    $timestamps = Timestamps::make()->attributes('added', 'changed')->updatedFirst()
+        ->placeholder(fn (TextEntry $component): string => 'Missing '.$component->getName());
+
+    expect($timestamps->getPlaceholder())->toBe('Missing added');
+    $schema = timestampTestSchema()->model(new User)->components([$timestamps]);
+    [$updated, $created] = timestampTestEntries($schema);
+
+    expect($timestamps->getPlaceholder())->toBe('Missing added')
+        ->and($created->getPlaceholder())->toBe('Missing added')
+        ->and($updated->getPlaceholder())->toBe('Missing changed');
+});

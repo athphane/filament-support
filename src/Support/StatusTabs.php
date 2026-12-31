@@ -99,13 +99,11 @@ final class StatusTabs
     {
         $tabs = $this->withAll ? ['all' => Tab::make(__('All'))] : [];
         $column = $this->column;
-        $counts = $this->countsUsing ? self::badgeResolver($this->countsUsing, $column) : null;
+        $cases = array_values(array_filter($this->enum::cases(), fn (BackedEnum $case): bool => ($this->only === null || in_array($case, $this->only, true)) && ! in_array($case, $this->except, true)
+        ));
+        $counts = $this->countsUsing ? self::badgeResolver($this->countsUsing, $column, $cases) : null;
 
-        foreach ($this->enum::cases() as $case) {
-            if (($this->only !== null && ! in_array($case, $this->only, true)) || in_array($case, $this->except, true)) {
-                continue;
-            }
-
+        foreach ($cases as $index => $case) {
             $value = $case->value;
             if (blank($value) || isset($tabs[$value])) {
                 throw new InvalidArgumentException("Status tab key [{$value}] is empty or already in use.");
@@ -124,7 +122,7 @@ final class StatusTabs
             }
 
             if ($counts !== null) {
-                $tab->badge(static fn (): int => $counts($value));
+                $tab->badge(static fn (): int => $counts($index));
             }
 
             $tabs[$value] = $tab;
@@ -133,24 +131,30 @@ final class StatusTabs
         return $tabs;
     }
 
-    /** Share one lazy aggregate within this tab set only. */
-    private static function badgeResolver(Closure $source, string $column): Closure
+    /**
+     * Use the database's equality rules for both badges and filters. A GROUP BY
+     * key may have different casing from the enum under insensitive collations.
+     *
+     * @param  list<BackedEnum>  $cases
+     */
+    private static function badgeResolver(Closure $source, string $column, array $cases): Closure
     {
-        return static function (int|string $value) use ($source, $column): int {
+        return static function (int $index) use ($source, $column, $cases): int {
             static $counts = null;
 
             if ($counts === null) {
                 $query = clone $source();
-                $field = $query->qualifyColumn($column);
-                $counts = $query->toBase()
-                    ->reorder()
-                    ->select($field.' as status_value')
-                    ->selectRaw('COUNT(*) as status_total')
-                    ->groupBy($field)
-                    ->pluck('status_total', 'status_value');
+                $base = $query->toBase()->reorder()->select([]);
+                $field = $base->getGrammar()->wrap($query->qualifyColumn($column));
+
+                foreach ($cases as $i => $case) {
+                    $base->selectRaw("COUNT(CASE WHEN {$field} = ? THEN 1 END) AS badge_{$i}", [$case->value]);
+                }
+
+                $counts = $base->first();
             }
 
-            return (int) $counts->get($value, 0);
+            return (int) ($counts->{"badge_{$index}"} ?? 0);
         };
     }
 }
