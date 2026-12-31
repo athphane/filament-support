@@ -38,7 +38,7 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Timestamps.** Group created and updated entries with relative or absolute display and optional create visibility.
 - [x] **ViewOnWebsiteAction.** Choose public or preview links using application callbacks. Test lazy evaluation and label overrides.
 - [x] **Release v1.6.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.6.0) and Packagist after [all 12 Laravel 12 and 13 matrix jobs passed](https://github.com/athphane/filament-support/actions/runs/52950433966).
-- [ ] **Adopt in Athfan and Isles.** Migrate matching usages after release, preserving application-specific policies, signed URLs and slug rules.
+- [x] **Adopt in Athfan and Isles locally.** Both applications lock v1.6.0. Athfan uses 15 shared components and actions, including signed previews. Isles uses 39, including 11 replacements for its local two-row column. All 317 Athfan and 1,408 Isles tests passed.
 
 ## Dependency maintenance
 
