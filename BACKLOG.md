@@ -61,7 +61,7 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Macro tooling.** Distribute IDE and PHPStan declarations for all nine macros. Verify consumer analysis and release contents.
 - [x] **MultiInfoColumn.** Allow independent view and edit destinations with opt-in view fallback. Check authorization, missing pages and custom keys.
 - [x] **Release v1.7.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.7.0) and Packagist after [all 12 compatibility jobs passed](https://github.com/athphane/filament-support/actions/runs/53011239057).
-- [ ] **Consumer adoption.** Migrate matching Athfan and Isles usages after publication. Keep financial calculations and application scopes local.
+- [x] **Consumer adoption.** Migrated both local applications to v1.7.0. Athfan uses four relationship selects. Isles uses 22 relationship selects, seven money inputs, 16 additional timestamp groups, five view fallbacks, grouped project badges and the PHPStan extension. The GST return view now reads the configured currency code without querying the currency table.
 
 ## Dependency maintenance
 
