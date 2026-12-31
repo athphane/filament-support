@@ -37,7 +37,7 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Resource actions.** Link to authorized create and edit pages from relation managers. Cover custom parameters and record routing.
 - [x] **Timestamps.** Group created and updated entries with relative or absolute display and optional create visibility.
 - [x] **ViewOnWebsiteAction.** Choose public or preview links using application callbacks. Test lazy evaluation and label overrides.
-- [ ] **Release v1.6.0.** Verify the Laravel 12 and 13 CI matrix before publishing to GitHub and Packagist.
+- [x] **Release v1.6.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.6.0) and Packagist after [all 12 Laravel 12 and 13 matrix jobs passed](https://github.com/athphane/filament-support/actions/runs/52950433966).
 - [ ] **Adopt in Athfan and Isles.** Migrate matching usages after release, preserving application-specific policies, signed URLs and slug rules.
 
 ## Dependency maintenance
