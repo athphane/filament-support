@@ -13,6 +13,9 @@ class ViewOnWebsiteAction extends Action
 
     protected bool|Closure $usePreview = false;
 
+    /** @var array{preview?: bool, url?: ?string}|null */
+    private ?array $renderState = null;
+
     public static function getDefaultName(): ?string
     {
         return 'view-on-website';
@@ -24,6 +27,7 @@ class ViewOnWebsiteAction extends Action
 
         $this->label(static fn (self $action): string => $action->isPreview() ? __('Preview on Website') : __('View on Website'))
             ->icon(Heroicon::ArrowTopRightOnSquare)
+            ->livewireClickHandlerEnabled(false)
             ->openUrlInNewTab();
     }
 
@@ -38,11 +42,45 @@ class ViewOnWebsiteAction extends Action
 
     protected function isPreview(): bool
     {
-        return (bool) $this->evaluate($this->usePreview);
+        if ($this->renderState === null) {
+            return (bool) $this->evaluate($this->usePreview);
+        }
+
+        return $this->renderState['preview'] ??= (bool) $this->evaluate($this->usePreview);
+    }
+
+    /** Share one destination across the label, disabled state and link for this render only. */
+    public function toHtml(): string
+    {
+        $this->renderState = [];
+
+        try {
+            return parent::toHtml();
+        } finally {
+            $this->renderState = null;
+        }
+    }
+
+    public function isDisabled(): bool
+    {
+        return parent::isDisabled() || $this->getUrl() === null;
     }
 
     /** Accept HTTP(S) links and root-relative paths. */
     public function getUrl(): ?string
+    {
+        if ($this->renderState === null) {
+            return $this->resolveWebsiteUrl();
+        }
+
+        if (! array_key_exists('url', $this->renderState)) {
+            $this->renderState['url'] = $this->resolveWebsiteUrl();
+        }
+
+        return $this->renderState['url'];
+    }
+
+    private function resolveWebsiteUrl(): ?string
     {
         if (! $this->isAuthorized() || $this->hasModal()) {
             return null;

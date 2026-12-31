@@ -40,6 +40,18 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Release v1.6.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.6.0) and Packagist after [all 12 Laravel 12 and 13 matrix jobs passed](https://github.com/athphane/filament-support/actions/runs/52950433966).
 - [x] **Adopt in Athfan and Isles locally.** Both applications lock v1.6.0. Athfan uses 15 shared components and actions, including signed previews. Isles uses 39, including 11 replacements for its local two-row column. All 317 Athfan and 1,408 Isles tests passed.
 
+## v1.6.1 — Correctness and rendering performance
+
+- [x] **Password whitespace.** Preserve password bytes during validation and submission, including explicit hashing callbacks.
+- [x] **Slug uniqueness.** Validate the same trimmed slug that will be stored. Test duplicate and unchanged slugs with whitespace.
+- [x] **Enum entries.** Support Filament labels and colors, legacy methods, scalar values and null.
+- [x] **Coordinate hydration.** Normalize both coordinate array shapes and preserve zero values in forms and infolists.
+- [x] **Resource authorization.** Reuse Filament’s authorization decision within a row render. Retest denied, changed and subsequent records.
+- [x] **Website actions.** Keep missing destinations inert and avoid duplicate signed URL generation when rendering.
+- [x] **Nested eager loads.** Preserve constrained parent relationships when adding child paths.
+- [x] **Description queries.** Omit automatic secondary loads when descriptions replace the row. Preserve explicit application loads.
+- [x] **[Benchmark](tests/Benchmarks/README.md).** Compare v1.6.0 and the patch on the same fixtures, recording queries, callback counts and median render times.
+
 ## Dependency maintenance
 
 - [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications used filament-support v1.5.0 at the time.

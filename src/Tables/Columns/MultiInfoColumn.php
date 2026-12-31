@@ -95,13 +95,16 @@ class MultiInfoColumn extends Column
     /** Preserve eager-loading constraints applied by the application. */
     public function applyEagerLoading(Builder|Relation $query): Builder|Relation
     {
-        $query = parent::applyEagerLoading($query);
+        $existing = $query->getEagerLoads();
 
-        foreach ($this->relationships ?? [] as $relationship) {
-            if (! array_key_exists($relationship, $query->getEagerLoads())) {
-                $query->with($relationship);
-            }
+        if ($this->relationships === null) {
+            $query = parent::applyEagerLoading($query);
+        } else {
+            $query->with($this->description === null ? $this->relationships : [$this->relationships[0]]);
         }
+
+        // Eloquent adds unconstrained parent entries for dotted paths. Keep the original callbacks.
+        $query->setEagerLoads($existing + $query->getEagerLoads());
 
         return $query;
     }

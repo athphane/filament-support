@@ -49,11 +49,13 @@ All modifiers are enabled by default.
 
 The package provides automatic configuration for Filament components:
 
-- **Forms**: Auto-title labels, trim text input values, native date pickers, helper icons
+- **Forms**: Auto-title labels, trim ordinary text inputs, non-native date pickers, helper icons
 - **Actions**: Set icon positions and default icons
 - **Tables**: Title case labels, non-native filters, hidden on relation manager macro
 - **Infolists**: Title case labels, enum display macro
 - **Summarizers**: Default money summarizer
+
+With the forms modifier enabled, ordinary text inputs trim whitespace before validation and storage. Use `->trim(false)` for whitespace-sensitive values. Password fields preserve surrounding whitespace by default. When upgrading, users whose passwords were previously stored trimmed must enter the stored version without those extra spaces. Existing hashes are unchanged.
 
 ### Filtered links and table columns
 
@@ -183,7 +185,7 @@ ViewOnWebsiteAction::make()
     );
 ```
 
-Omit `previewUrl()` for a public link only. The selected URL callback runs on demand and the label switches between “View on Website” and “Preview on Website”. Use HTTP(S) URLs or root-relative paths. Keep publication checks, preview authorization and signature verification in your application.
+Omit `previewUrl()` for a public link only. Missing or invalid destinations disable the action. The selected URL callback runs on demand and the label switches between “View on Website” and “Preview on Website”. Use HTTP(S) URLs or root-relative paths. Keep publication checks, preview authorization and signature verification in your application.
 
 ### Components
 
@@ -207,7 +209,7 @@ With form modifiers enabled, the title populates `slug` on blur during creation.
 
 #### Coordinate (Form Component)
 
-A Google Maps coordinate picker for Filament forms.
+A Google Maps coordinate picker for Filament forms. Both the field and the infolist map accept arrays keyed by `lat` and `lng` or `latitude` and `longitude`. The normalized state uses `lat` and `lng`.
 
 ```php
 use Athphane\FilamentSupport\Forms\Components\Coordinate;

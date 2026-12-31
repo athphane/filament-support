@@ -7,11 +7,15 @@ parameters:
         - %currentWorkingDirectory%/config
     stubFiles:
         - stubs/FilamentMacroable.stub
+        - stubs/TextEntry.stub
     paths:
         - src
         - config
         - database
         - tests/FilamentAdminUrlsTest.php
+        - tests/FilamentFormsTest.php
+        - tests/FilamentInfolistsTest.php
+        - tests/CoordinatesTest.php
         - tests/UploadsTest.php
         - tests/ChartDataTest.php
         - tests/PublishingTest.php

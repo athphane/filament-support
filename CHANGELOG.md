@@ -2,6 +2,13 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.6.1 - 2026-12-31
+
+- Preserve whitespace in password fields. Ordinary text fields now trim before validation and storage, so slug uniqueness checks use the stored value. Use `trim(false)` on fields where spaces matter.
+- Support Filament and legacy enum labels and colors, and accept both coordinate array formats without losing zero values.
+- Reuse authorization checks during table rendering. Generate preview URLs once per render and disable links with missing or invalid destinations.
+- Preserve eager-loading constraints on nested relationships and skip loading the secondary relationship when a description takes its place.
+
 ## v1.6.0 - 2026-12-31
 
 - Show two lines of text or linked relationships with `MultiInfoColumn`.

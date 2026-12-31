@@ -32,7 +32,10 @@ it('rejects duplicates while permitting the original slug on edit', function ():
     $create = SlugInput::make()->model(SlugInputRecord::class)->required()->uniqueRecord();
     $edit = SlugInput::make('permalink')->model($record)->uniqueRecord(column: 'slug');
 
-    expect(Validator::make(['slug' => 'first'], ['slug' => $create->getValidationRules()])->fails())->toBeTrue()
+    expect(Validator::make(['slug' => $create->mutateStateForValidation(' first ')], ['slug' => $create->getValidationRules()])->fails())->toBeTrue()
+        ->and(Validator::make(['permalink' => $edit->mutateStateForValidation(' first ')], ['permalink' => $edit->getValidationRules()])->passes())->toBeTrue()
+        ->and(Validator::make(['permalink' => $edit->mutateStateForValidation(' second ')], ['permalink' => $edit->getValidationRules()])->fails())->toBeTrue()
+        ->and(Validator::make(['slug' => 'first'], ['slug' => $create->getValidationRules()])->fails())->toBeTrue()
         ->and(Validator::make(['slug' => 'new'], ['slug' => $create->getValidationRules()])->passes())->toBeTrue()
         ->and(Validator::make(['permalink' => 'first'], ['permalink' => $edit->getValidationRules()])->passes())->toBeTrue()
         ->and(Validator::make(['permalink' => 'second'], ['permalink' => $edit->getValidationRules()])->fails())->toBeTrue();

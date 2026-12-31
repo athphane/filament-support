@@ -2,9 +2,12 @@
 
 use Athphane\FilamentSupport\Actions\CreateResourceAction;
 use Athphane\FilamentSupport\Actions\EditResourceAction;
+use Filament\Actions\Action;
 use Filament\FilamentManager;
 use Filament\Panel;
+use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Resource;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 
@@ -118,4 +121,42 @@ it('hides inaccessible, missing or denied pages and never exposes their URLs', f
             ->and($action->getAuthorizationResponse()->denied())->toBeTrue()
             ->and($action->getUrl())->toBeNull();
     }
+});
+
+it('checks the resource once per rendered row and rechecks on the next render', function (): void {
+    $resource = new class extends ResourceActionExample
+    {
+        public static int $checks = 0;
+
+        public static function canEdit(Model $record): bool
+        {
+            self::$checks++;
+
+            return parent::canEdit($record);
+        }
+    };
+
+    $record = (new ResourceActionRecord)->forceFill(['id' => 10, 'slug' => 'allowed', 'editable' => true]);
+    $denied = (new ResourceActionRecord)->forceFill(['id' => 11, 'slug' => 'denied', 'editable' => false]);
+
+    $action = EditResourceAction::make($resource::class)
+        ->table(new Table(new ListRecords))
+        ->label('Edit')->icon(null);
+
+    Action::withVisibilityCache(function () use ($action, $record, $denied, $resource): void {
+        expect($action->record($record)->isVisible())->toBeTrue()
+            ->and($action->toHtml())->toContain('/example/allowed/edit')
+            ->and($resource::$checks)->toBe(1);
+
+        expect($action->record($denied)->isHidden())->toBeTrue()
+            ->and($action->getUrl())->toBeNull()
+            ->and($resource::$checks)->toBe(2);
+    });
+
+    $denied->setAttribute('editable', true);
+    Action::withVisibilityCache(function () use ($action, $resource): void {
+        expect($action->isVisible())->toBeTrue()
+            ->and($action->toHtml())->toContain('/example/denied/edit')
+            ->and($resource::$checks)->toBe(3);
+    });
 });

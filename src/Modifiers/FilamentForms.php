@@ -34,10 +34,7 @@ class FilamentForms
         });
 
         TextInput::configureUsing(function (TextInput $textInput): void {
-            $textInput
-                ->dehydrateStateUsing(function (?string $state): ?string {
-                    return is_string($state) ? Str::trim($state) : $state;
-                });
+            $textInput->trim(static fn (TextInput $component): bool => ! $component->isPassword() && $component->getType() !== 'password');
         });
 
         /**

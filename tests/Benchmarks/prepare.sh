@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+mkdir -p build/benchmark
+# Load the released classes alongside the working tree in a separate namespace.
+for src in Actions/ResourceAction Actions/EditResourceAction Actions/ViewOnWebsiteAction Tables/Columns/MultiInfoColumn; do
+    git show "v1.6.0:src/$src.php" | sed 's/^namespace Athphane/namespace Baseline\\Athphane/' > "build/benchmark/${src##*/}.php"
+done

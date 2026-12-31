@@ -10,7 +10,10 @@ use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\HtmlString;
 
 it('escapes plain rows and preserves explicitly trusted markup', function (): void {
@@ -61,6 +64,43 @@ it('eager loads both relationships without replacing existing constraints', func
     expect($column->applyEagerLoading($query)->getEagerLoads())
         ->toHaveKeys(['client', 'project'])
         ->and($query->getEagerLoads()['client'])->toBe($constraint);
+});
+
+it('preserves constrained parents when adding a nested relationship', function (bool $explicit): void {
+    $query = MultiInfoRecord::query()->with(['project' => fn ($query) => $query->where('active', true)]);
+    $constraint = $query->getEagerLoads()['project'];
+    $column = $explicit
+        ? MultiInfoColumn::make('client_id')->relationships('client', 'project.client')
+        : MultiInfoColumn::make('project.client.name');
+
+    expect($column->applyEagerLoading($query)->getEagerLoads())
+        ->toHaveKeys(['project', 'project.client'])
+        ->and($query->getEagerLoads()['project'])->toBe($constraint);
+})->with(['explicit relationships' => true, 'inferred from column name' => false]);
+
+it('queries only the primary relationship when a description replaces the second row', function (): void {
+    Schema::create('multi_info_records', function (Blueprint $table): void {
+        $table->id();
+        $table->integer('client_id');
+        $table->integer('project_id');
+    });
+    MultiInfoRecord::query()->insert(['id' => 1, 'client_id' => 1, 'project_id' => 1]);
+    $column = MultiInfoColumn::make('client_id')
+        ->relationships('client', 'project')
+        ->description(fn (): string => 'Other details');
+
+    DB::enableQueryLog();
+    try {
+        $record = $column->applyEagerLoading(MultiInfoRecord::query())->firstOrFail();
+        expect(DB::getQueryLog())->toHaveCount(2)
+            ->and($record->relationLoaded('client'))->toBeTrue()
+            ->and($record->relationLoaded('project'))->toBeFalse();
+    } finally {
+        DB::disableQueryLog();
+    }
+
+    $query = MultiInfoRecord::query()->with('project');
+    expect($column->applyEagerLoading($query)->getEagerLoads())->toHaveKeys(['client', 'project']);
 });
 
 it('links authorized records by route key and displays restricted records as text', function (): void {
@@ -119,6 +159,11 @@ class MultiInfoRecord extends Model
     protected $guarded = [];
 
     public function client(): BelongsTo
+    {
+        return $this->belongsTo(self::class);
+    }
+
+    public function project(): BelongsTo
     {
         return $this->belongsTo(self::class);
     }

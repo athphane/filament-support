@@ -61,9 +61,9 @@ abstract class ResourceAction extends Action
             && $this->canNavigate();
     }
 
-    public function isAuthorized(): bool
+    protected function resolveIsAuthorized(): bool
     {
-        return $this->canAccessResource() && parent::isAuthorized();
+        return $this->canAccessResource() && parent::resolveIsAuthorized();
     }
 
     public function getAuthorizationResponse(): Response
