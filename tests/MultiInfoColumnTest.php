@@ -223,3 +223,55 @@ class MultiInfoCustomKeyResource extends MultiInfoResource
         return 'code';
     }
 }
+
+class MultiInfoViewResource extends MultiInfoCustomKeyResource
+{
+    public static function hasPage(string $page): bool
+    {
+        return in_array($page, ['view', 'edit'], true);
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return (bool) $record->getAttribute('viewable');
+    }
+}
+
+it('checks view and edit permissions independently for both relationship rows', function (): void {
+    Filament::swap(new FilamentManager);
+    Filament::setCurrentPanel(Panel::make()->resources([MultiInfoViewResource::class]));
+    Route::get('clients/{record}', fn () => null)->name('clients.view');
+    Route::get('clients/{record}/edit', fn () => null)->name('clients.edit');
+    Route::getRoutes()->refreshNameLookups();
+
+    $client = new MultiInfoRecord(['name' => 'Acme', 'code' => 'acme', 'viewable' => true]);
+    $project = new MultiInfoRecord(['name' => 'Office', 'code' => 'office', 'editable' => true]);
+    $record = (new MultiInfoRecord)->setRelation('client', $client)->setRelation('project', $project);
+    $column = MultiInfoColumn::make('client_id')->record($record)->relationships('client', 'project');
+    $urls = fn (): array => array_column($column->getRows(), 'url');
+
+    expect($urls())->toBe([null, url('/clients/office/edit')]);
+    $column->viewWhenEditDenied();
+    expect($urls())->toBe([url('/clients/acme'), url('/clients/office/edit')]);
+    $column->relationshipPages('view', 'view');
+    expect($urls())->toBe([url('/clients/acme'), null]);
+    $column->relationshipPages(null, 'edit');
+    expect($urls())->toBe([null, url('/clients/office/edit')]);
+
+    $client->setAttribute('viewable', false);
+    $column->relationshipPages('edit', null);
+    expect($urls())->toBe([null, null]);
+    expect(fn () => $column->relationshipPages('overview'))->toThrow(InvalidArgumentException::class);
+});
+
+it('leaves a missing view page unlinked even for editors', function (): void {
+    Filament::swap(new FilamentManager);
+    Filament::setCurrentPanel(Panel::make()->resources([MultiInfoResource::class]));
+    $record = (new MultiInfoRecord)->setRelation('client', new MultiInfoRecord([
+        'name' => 'Client', 'slug' => 'client', 'editable' => true,
+    ]))->setRelation('project', null);
+    $column = MultiInfoColumn::make('client_id')->record($record)
+        ->relationships('client', 'project')->relationshipPages('view', null);
+
+    expect(array_column($column->getRows(), 'url'))->toBe([null]);
+});

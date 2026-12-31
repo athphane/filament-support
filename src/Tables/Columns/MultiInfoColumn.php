@@ -4,6 +4,7 @@ namespace Athphane\FilamentSupport\Tables\Columns;
 
 use Closure;
 use Filament\Facades\Filament;
+use Filament\Resources\Resource;
 use Filament\Support\Concerns\CanWrap;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\Column;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use InvalidArgumentException;
 
 /** Display two lines of content or a pair of related records. */
 class MultiInfoColumn extends Column
@@ -21,6 +23,11 @@ class MultiInfoColumn extends Column
 
     /** @var array{string, string}|null */
     protected ?array $relationships = null;
+
+    /** @var array{?string, ?string} */
+    protected array $relationshipPages = ['edit', 'edit'];
+
+    protected bool $viewWhenEditDenied = false;
 
     /** @var array{string, string} */
     protected array $titleAttributes = ['name', 'name'];
@@ -42,6 +49,52 @@ class MultiInfoColumn extends Column
 
         // The table must not wrap the two links in another anchor.
         return $this->disabledClick();
+    }
+
+    /** Choose edit, view or null (plain text) independently for each row. */
+    public function relationshipPages(?string $primary, ?string $secondary = 'edit'): static
+    {
+        foreach ([$primary, $secondary] as $page) {
+            if (! in_array($page, ['edit', 'view', null], true)) {
+                throw new InvalidArgumentException('Relationship pages must be edit, view or null.');
+            }
+        }
+
+        $this->relationshipPages = [$primary, $secondary];
+
+        return $this;
+    }
+
+    /** Allow an authorized view link when editing is unavailable. */
+    public function viewWhenEditDenied(bool $condition = true): static
+    {
+        $this->viewWhenEditDenied = $condition;
+
+        return $this;
+    }
+
+    /** @param class-string<resource> $resource */
+    protected function relationshipUrl(string $resource, Model $model, ?string $page): ?string
+    {
+        if ($page === null || ! $resource::canAccess()) {
+            return null;
+        }
+
+        $attribute = $resource::getRecordRouteKeyName();
+        $key = $attribute === null ? $model->getRouteKey() : $model->getAttribute($attribute);
+        if (blank($key)) {
+            return null;
+        }
+
+        if ($page === 'edit' && $resource::hasPage('edit') && $resource::canEdit($model)) {
+            return $resource::getUrl('edit', ['record' => $key]);
+        }
+
+        if (($page === 'view' || $this->viewWhenEditDenied) && $resource::hasPage('view') && $resource::canView($model)) {
+            return $resource::getUrl('view', ['record' => $key]);
+        }
+
+        return null;
     }
 
     /** Select the display attribute for each related record. */
@@ -135,13 +188,7 @@ class MultiInfoColumn extends Column
             if ($model instanceof Model && ($resource = Filament::getCurrentPanel()?->getModelResource($model))) {
                 $icon = $resource::getNavigationIcon();
 
-                if ($resource::hasPage('edit') && $resource::canAccess() && $resource::canEdit($model)) {
-                    $attribute = $resource::getRecordRouteKeyName();
-                    $key = $attribute === null ? $model->getRouteKey() : $model->getAttribute($attribute);
-                    if (filled($key)) {
-                        $url = $resource::getUrl('edit', ['record' => $key]);
-                    }
-                }
+                $url = $this->relationshipUrl($resource, $model, $this->relationshipPages[$index]);
             }
 
             $weight = $this->evaluate($index === 0 ? $this->rowOneWeight : $this->rowTwoWeight);

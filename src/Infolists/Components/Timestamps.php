@@ -5,10 +5,19 @@ namespace Athphane\FilamentSupport\Infolists\Components;
 use Closure;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Group;
+use Filament\Support\Concerns\HasPlaceholder;
 
 /** Read-only creation and update timestamps for forms and infolists. */
 class Timestamps extends Group
 {
+    use HasPlaceholder;
+
+    protected bool $updatedFirst = false;
+
+    protected ?Closure $configureCreated = null;
+
+    protected ?Closure $configureUpdated = null;
+
     protected string $createdAttribute = 'created_at';
 
     protected string $updatedAttribute = 'updated_at';
@@ -25,10 +34,43 @@ class Timestamps extends Group
     {
         parent::setUp();
 
-        $this->schema(static fn (self $component): array => [
-            $component->timestampEntry($component->createdAttribute, $component->createdLabel ?? __('Created')),
-            $component->timestampEntry($component->updatedAttribute, $component->updatedLabel ?? __('Updated')),
-        ]);
+        $this->schema(static function (self $component): array {
+            $created = $component->timestampEntry($component->createdAttribute, $component->createdLabel ?? __('Created'));
+            $updated = $component->timestampEntry($component->updatedAttribute, $component->updatedLabel ?? __('Updated'));
+
+            if ($component->configureCreated) {
+                ($component->configureCreated)($created);
+            }
+            if ($component->configureUpdated) {
+                ($component->configureUpdated)($updated);
+            }
+
+            return $component->updatedFirst ? [$updated, $created] : [$created, $updated];
+        });
+    }
+
+    /** Display the update time before the creation time. */
+    public function updatedFirst(bool $condition = true): static
+    {
+        $this->updatedFirst = $condition;
+
+        return $this;
+    }
+
+    /** @param Closure(TextEntry): mixed $callback */
+    public function createdUsing(Closure $callback): static
+    {
+        $this->configureCreated = $callback;
+
+        return $this;
+    }
+
+    /** @param Closure(TextEntry): mixed $callback */
+    public function updatedUsing(Closure $callback): static
+    {
+        $this->configureUpdated = $callback;
+
+        return $this;
     }
 
     /** Set the creation and update attribute names. */
@@ -75,6 +117,9 @@ class Timestamps extends Group
     protected function timestampEntry(string $attribute, string $label): TextEntry
     {
         $entry = TextEntry::make($attribute)->label($label);
+        if ($this->placeholder !== null) {
+            $entry->placeholder($this->placeholder);
+        }
 
         return $this->relative ? $entry->since() : $entry->dateTime($this->timestampFormat);
     }

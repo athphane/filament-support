@@ -2,6 +2,13 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.7.0 - 2026-12-31
+
+- Add searchable, preloaded `RelationshipSelect` fields and `MoneyInput` with configurable currency prefixes, decimal scale and signed values.
+- Generate enum-based list tabs with optional grouped badge counts using `StatusTabs`.
+- Customize timestamp placeholders, order and individual entries, and choose authorized view or edit destinations per `MultiInfoColumn` row.
+- Ship PHPStan and IDE declarations for nine Filament macros.
+
 ## v1.6.2 - 2026-12-31
 
 - Restore the panel’s primary color for linked relationship names and icons in `MultiInfoColumn`. Descriptions and unlinked rows keep their neutral styling.

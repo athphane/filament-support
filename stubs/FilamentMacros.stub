@@ -1,0 +1,42 @@
+<?php
+
+// Analysis and IDE declarations only. Do not require or autoload this file.
+namespace Filament\Forms\Components;
+
+/** @method $this helper(string $helperText) */
+class Field {}
+
+/** @method $this enumSelect(class-string $enum, mixed $default = null) */
+class Select extends Field {}
+
+/**
+ * @method $this autofocusOnCreate()
+ * @method $this hasSlugField(string $slug_field_name = 'slug')
+ */
+class TextInput extends Field {}
+
+/** @method $this autofocusOnCreate() */
+class Textarea extends Field {}
+
+namespace Filament\Infolists\Components;
+
+/** @method $this enum() */
+class TextEntry {}
+
+namespace Filament\Schemas\Components\Tabs;
+
+/**
+ * @method $this iconStart()
+ * @method $this iconEnd()
+ */
+class Tab {}
+
+namespace Filament\Tables\Columns;
+
+/** @method $this hiddenOnRelationManager(string|array<string> $relationManager) */
+class Column {}
+
+namespace Filament\Tables\Columns\Summarizers;
+
+/** @method $this defaultMoney(string $currency = 'USD') */
+class Summarizer {}

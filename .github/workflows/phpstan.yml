@@ -6,6 +6,9 @@ on:
       - '**.php'
       - 'composer.json'
       - 'phpstan.neon.dist'
+      - 'extension.neon'
+      - 'stubs/**'
+      - '.gitattributes'
       - '.github/workflows/phpstan.yml'
 
 jobs:
@@ -27,3 +30,13 @@ jobs:
 
       - name: Run PHPStan
         run: ./vendor/bin/phpstan --error-format=github
+
+      - name: Verify macro support from the release archive
+        run: |
+          consumer="$(mktemp -d)"
+          package="$consumer/vendor/athphane/filament-support"
+          mkdir -p "$package"
+          git archive HEAD | tar -xf - -C "$package"
+          jq -e '.extra.phpstan.includes == ["extension.neon"]' "$package/composer.json"
+          printf 'includes:\n    - vendor/athphane/filament-support/extension.neon\n' > "$consumer/phpstan.neon"
+          ./vendor/bin/phpstan analyse -c "$consumer/phpstan.neon" --level=8 tests/MacroSupportTest.php

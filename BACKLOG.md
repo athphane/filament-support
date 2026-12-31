@@ -52,6 +52,17 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Description queries.** Omit automatic secondary loads when descriptions replace the row. Preserve explicit application loads.
 - [x] **[Benchmark](tests/Benchmarks/README.md).** Compare v1.6.0 and the patch on the same fixtures, recording queries, callback counts and median render times.
 
+## v1.7.0 — Form presets, navigation and developer tools
+
+- [x] **RelationshipSelect.** Default to searchable and preloaded options. Test query constraints, multiple selections and opting out of preloading.
+- [x] **StatusTabs.** Build scoped enum tabs with optional counts. [Benchmarked one grouped query against five separate counts](tests/Benchmarks/README.md#v170-status-badges). Verify zero counts, filters and stable keys.
+- [x] **Timestamps.** Add placeholders, update-first ordering and individual entry callbacks while preserving existing defaults.
+- [x] **MoneyInput.** Support currency prefixes, configurable decimal precision and signed adjustments without changing storage units.
+- [x] **Macro tooling.** Distribute IDE and PHPStan declarations for all nine macros. Verify consumer analysis and release contents.
+- [x] **MultiInfoColumn.** Allow independent view and edit destinations with opt-in view fallback. Check authorization, missing pages and custom keys.
+- [ ] **Release v1.7.0.** Publish after the Laravel compatibility matrix passes.
+- [ ] **Consumer adoption.** Migrate matching Athfan and Isles usages after publication. Keep financial calculations and application scopes local.
+
 ## Dependency maintenance
 
 - [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications used filament-support v1.5.0 at the time.

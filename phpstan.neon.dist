@@ -1,4 +1,5 @@
 includes:
+    - extension.neon
     - phpstan-baseline.neon
 
 parameters:
@@ -7,7 +8,6 @@ parameters:
         - %currentWorkingDirectory%/config
     stubFiles:
         - stubs/FilamentMacroable.stub
-        - stubs/TextEntry.stub
     paths:
         - src
         - config
@@ -27,4 +27,8 @@ parameters:
         - tests/SlugInputTest.php
         - tests/TimestampsTest.php
         - tests/ViewOnWebsiteActionTest.php
+        - tests/MacroSupportTest.php
+        - tests/MoneyInputTest.php
+        - tests/RelationshipSelectTest.php
+        - tests/StatusTabsTest.php
     tmpDir: build/phpstan

@@ -20,3 +20,14 @@ vendor/bin/pest tests/Benchmarks/Rendering.php
 ```
 
 The setup script copies only the four relevant original PHP classes to the ignored build directory under a separate namespace. Both variants share the installed dependencies and unchanged Blade template. The benchmark checks rendered output and writes raw per-sample data to `build/benchmark/results.json`. Take the median of each variant’s `ms` values. The benchmark runs separately from the normal test suite.
+
+## v1.7.0 status badges
+
+Run `vendor/bin/pest tests/Benchmarks/StatusTabs.php` separately. The test compares five per-status counts to the package’s single grouped query, checks identical badge values and writes samples to `build/status-tabs.json`. It times badge evaluation only, excluding tab construction and HTML rendering. Each sample uses a fresh tab set. The first five rounds warm up both variants, with SQL logging only in the first round. The next 40 alternate the order.
+
+| Local data | Five queries, median | One query, median |
+| --- | ---: | ---: |
+| Isles MySQL project list, five populated statuses | 2.33 ms | 0.48 ms |
+| SQLite in memory, 5,000 rows, indexed status and soft deletes | 1.01 ms | 1.72 ms |
+
+The MySQL sample used the local application's existing ListProjects tabs and the new helper over the same Project query. The standalone test reproduces the SQLite fixture. Fewer round trips helped on MySQL, while grouping took longer in SQLite. Measure on your own database before assuming a latency improvement.

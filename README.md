@@ -9,7 +9,7 @@ Helper traits, base component configs, and shared utilities for Filament.
 
 ## Installation
 
-Version 1.6 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
+Version 1.7 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
 
 You can install the package via composer:
 
@@ -56,6 +56,46 @@ The package provides automatic configuration for Filament components:
 - **Summarizers**: Default money summarizer
 
 With the forms modifier enabled, ordinary text inputs trim whitespace before validation and storage. Use `->trim(false)` for whitespace-sensitive values. Password fields preserve surrounding whitespace by default. When upgrading, users whose passwords were previously stored trimmed must enter the stored version without those extra spaces. Existing hashes are unchanged.
+
+### Macro autocomplete and static analysis
+
+With `phpstan/extension-installer` enabled, PHPStan loads the package declarations automatically. Otherwise include the extension once in your application’s PHPStan configuration.
+
+```neon
+includes:
+    - vendor/athphane/filament-support/extension.neon
+```
+
+For editor completion, index `vendor/athphane/filament-support/stubs/FilamentMacros.stub` as PHP in your IDE. Keep it outside runtime autoloading. The declarations describe the default configuration. Disabling a modifier removes its runtime macros even if your editor still suggests them.
+
+| Component | Methods |
+| --- | --- |
+| Field | `helper('Details')` |
+| Select | `enumSelect(MyEnum::class)` for application enums providing `formOptions()` |
+| TextInput and Textarea | `autofocusOnCreate()` |
+| TextInput | `hasSlugField('slug')` |
+| TextEntry | `enum()` |
+| Tab | `iconStart()`, `iconEnd()` |
+| Column | `hiddenOnRelationManager(Manager::class)` |
+| Summarizer | `defaultMoney('USD')` |
+
+### Enum status tabs
+
+```php
+use Athphane\FilamentSupport\Support\StatusTabs;
+
+public function getTabs(): array
+{
+    return StatusTabs::for(ProjectStatuses::class)
+        ->countsUsing(fn () => Project::query())
+        ->badgeColors()
+        ->get();
+}
+```
+
+Tabs use backed enum values as keys and use Filament labels and icons when available. The unfiltered `all` tab has no count. Use `withAll(false)` to omit it or to allow a case with that key. Customize the column with `column('state')`, and limit cases with `only([...])` or `except([...])` using enum instances. Case order follows the enum declaration.
+
+Omit `countsUsing()` for no count queries. Otherwise supply an ungrouped, unpaginated Eloquent query scoped to the records this user may count, including tenant and soft-delete rules. Counts are independent of the active tab and table filters. Each new `get()` result shares one lazy grouped query across its badges. Missing statuses show zero. The callback should produce one row per record, since joins that duplicate records also inflate counts.
 
 ### Filtered links and table columns
 
@@ -153,6 +193,15 @@ MultiInfoColumn::make('title')
 
 The relationship preset loads two to-one relationships and links each title to its authorized edit page in the current panel. Without an accessible edit page the title remains plain text. For custom rows, the primary value defaults to the column state. Use `rowOne()` to replace it and `description()` to take precedence over `rowTwo()`. Strings are escaped. Only pass trusted markup as `Htmlable`.
 
+Choose destinations per relationship. Both rows default to edit. Use `null` to disable a link. The optional fallback tries an authorized view page when editing is unavailable. A view-only destination never redirects to edit. Custom resource pages require application-specific links.
+
+```php
+MultiInfoColumn::make('client_id')
+    ->relationships('client', 'project')
+    ->relationshipPages('view', 'edit')
+    ->viewWhenEditDenied();
+```
+
 ### Resource actions
 
 ```php
@@ -189,12 +238,31 @@ Omit `previewUrl()` for a public link only. Missing or invalid destinations disa
 
 ### Components
 
+#### Relationship selects and money inputs
+
+```php
+use Athphane\FilamentSupport\Forms\Components\MoneyInput;
+use Athphane\FilamentSupport\Forms\Components\RelationshipSelect;
+
+RelationshipSelect::make('company_id')
+    ->relationship('company', 'name')
+    ->required();
+
+MoneyInput::make('price')->currency('MVR')->required();
+MoneyInput::make('adjustments')->currency(fn () => 'USD')->scale(3)->allowNegative();
+```
+
+`RelationshipSelect` turns on search and preloading. Keep native relationship query constraints, validation and `multiple()` where applicable. For large lists use `preload(false)` to fetch search results on demand.
+
+`MoneyInput` accepts nonnegative amounts with at most two fractional digits by default. The currency prefix is display-only. Use `scale(0)` for whole numbers or `scale(null)` for unrestricted numeric precision. Review existing negative values and decimal precision before migrating. This field uses Filament’s native numeric casting and does not convert to minor units, exchange currencies or round stored values.
+
 #### Slugs and timestamps
 
 ```php
 use Athphane\FilamentSupport\Forms\Components\SlugInput;
 use Athphane\FilamentSupport\Infolists\Components\Timestamps;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 
 TextInput::make('title')->hasSlugField();
 SlugInput::make()->required()->uniqueRecord();
@@ -206,6 +274,17 @@ With form modifiers enabled, the title populates `slug` on blur during creation.
 
 `Timestamps` displays read-only `created_at` and `updated_at` entries in forms or infolists. It defaults to absolute dates. Customize with `dateTime('Y-m-d')`, `attributes('created_on', 'changed_on')` or `labels('Added', 'Changed')`.
 
+
+Use a common placeholder for missing dates. Entry callbacks customize each native `TextEntry` after group defaults are applied, independently of display order.
+
+```php
+Timestamps::make()
+    ->since()
+    ->placeholder('-')
+    ->updatedFirst()
+    ->createdUsing(fn (TextEntry $entry) => $entry->label('Added'))
+    ->updatedUsing(fn (TextEntry $entry) => $entry->label('Last modified'));
+```
 
 #### Coordinate (Form Component)
 
