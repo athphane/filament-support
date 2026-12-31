@@ -32,11 +32,12 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 
 ## Dependency maintenance
 
-- [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications lock filament-support v1.5.0.
+- [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications used filament-support v1.5.0 at the time.
 - [x] **Patch critical dependencies locally.** Updated [Livewire to 4.4.14](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p) in all three checkouts and [Symfony PSR HTTP Message Bridge to 8.2.3](https://symfony.com/cve-2026-149647) in Isles. Composer reported zero critical advisories in all three lockfiles. The package excludes affected Livewire releases.
 - [x] **Publish the Livewire constraint.** v1.5.1 excludes affected Livewire versions. Both applications deployed the critical fixes directly.
 - [x] **Triage remaining advisories.** Updated the local package lockfile for egulias/email-validator, league/commonmark, nette/php-generator and openspout/openspout. Composer found no remaining advisories. The lockfile is ignored, so downstream applications need their own lockfile updates.
-- [ ] **Roll out the remaining application fixes.** Deploy the validated Athfan and Isles lockfiles and verify production dependencies with Composer audit.
+- [x] **Roll out the remaining application fixes.** Verified filament-support v1.5.1 deployments on Athfan (`6189a9b`) and Isles (`7d6e2c2`). On 2026-12-31, `composer audit --no-dev` on each server reported only the newly published OpenSpout advisory.
+- [ ] **Deploy the OpenSpout patch.** Both application lockfiles now select 4.33.3 locally for [GHSA-2fvc-2hc6-3v92](https://github.com/openspout/openspout/security/advisories/GHSA-2fvc-2hc6-3v92). Deploy both apps and repeat the installed production audits.
 
 ## Deferred until a major release is justified
 
