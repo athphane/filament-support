@@ -40,3 +40,17 @@ namespace Filament\Tables\Columns\Summarizers;
 
 /** @method $this defaultMoney(string $currency = 'USD') */
 class Summarizer {}
+
+namespace Filament\Actions;
+
+/**
+ * @method $this iconStart()
+ * @method $this iconEnd()
+ * @method $this appearance(\Athphane\FilamentSupport\Enums\ActionAppearance $appearance)
+ */
+class Action {}
+
+namespace Athphane\FilamentSupport\Enums;
+
+// PHPStan resolves referenced types in isolation when validating stubs.
+enum ActionAppearance {}

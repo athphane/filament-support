@@ -61,7 +61,7 @@ it('declares IDE methods that match the PHPStan macro signatures', function (): 
     $stubs = file_get_contents(__DIR__.'/../stubs/FilamentMacros.stub');
     $declared = [];
 
-    foreach ([Ide\Select::class, Ide\Sum::class, Ide\Tab::class, Ide\TextColumn::class, Ide\TextEntry::class, Ide\TextInput::class, Ide\Textarea::class] as $component) {
+    foreach ([Ide\Action::class, Ide\Select::class, Ide\Sum::class, Ide\Tab::class, Ide\TextColumn::class, Ide\TextEntry::class, Ide\TextInput::class, Ide\Textarea::class] as $component) {
         preg_match_all('/@method \$this (\w+)\([^)]*\)/', (string) (new ReflectionClass($component))->getDocComment(), $matches);
 
         expect($matches[0])->not->toBeEmpty();

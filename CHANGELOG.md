@@ -2,6 +2,12 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.8.0 - 2027-01-01
+
+- Opt into standard action, resource form and modal footer icons with `actions.enabled`. Existing installations keep the current Create and Delete icons and trailing position.
+- Customize individual icons and positions through partial configuration, with separate controls for forms and modals.
+- Add `iconStart()`, `iconEnd()` and eight explicit `appearance()` presets for actions, including IDE and PHPStan support.
+
 ## v1.7.1 - 2027-01-01
 
 - Offer optional `Ide` component subclasses for macro completion alongside native methods. Remove any manual PHP indexing of the PHPStan stub.

@@ -28,6 +28,10 @@ parameters:
         - tests/TimestampsTest.php
         - tests/ViewOnWebsiteActionTest.php
         - tests/MacroSupportTest.php
+        - tests/ActionAppearanceTest.php
+        - tests/FormActionDefaultsTest.php
+        - tests/ModalActionDefaultsTest.php
+        - tests/StandardActionDefaultsTest.php
         - tests/MoneyInputTest.php
         - tests/RelationshipSelectTest.php
         - tests/StatusTabsTest.php

@@ -74,10 +74,11 @@ use Athphane\FilamentSupport\Ide\TextInput;
 TextInput::make('title')->hasSlugField()->required();
 ```
 
-The `Ide` namespace provides `TextInput`, `Textarea`, `Select`, `TextEntry`, `Tab`, `TextColumn` and `Sum`. These are subclasses. Keep your existing Filament imports if you rely on exact class names or container bindings for those classes. The declarations describe the default configuration. Disabling a modifier removes its runtime macros even if your editor still suggests them.
+The `Ide` namespace provides `Action`, `TextInput`, `Textarea`, `Select`, `TextEntry`, `Tab`, `TextColumn` and `Sum`. These are subclasses. Keep your existing Filament imports if you rely on exact class names or container bindings for those classes. The declarations describe the default configuration. Disabling a modifier removes its runtime macros even if your editor still suggests them.
 
 | Component | Methods |
 | --- | --- |
+| Action | `iconStart()`, `iconEnd()`, `appearance(ActionAppearance::Download)` |
 | Field | `helper('Details')` |
 | Select | `enumSelect(MyEnum::class)` for application enums providing `formOptions()` |
 | TextInput and Textarea | `autofocusOnCreate()` |
@@ -213,6 +214,50 @@ MultiInfoColumn::make('client_id')
     ->relationshipPages('view', 'edit')
     ->viewWhenEditDenied();
 ```
+
+### Action icons and positioning
+
+The actions modifier places icons after labels and adds a plus to Create and an outlined trash icon to Delete. Existing installations keep those defaults. To enable the expanded preset, add `'actions' => ['enabled' => true]` at the top level of `config/filament-support.php`. Leave `modifiers.actions` enabled.
+
+You can override individual settings without copying the entire preset. For example, this changes the save icon and places modal icons before the label.
+
+```php
+use Filament\Actions\EditAction;
+use Filament\Support\Enums\IconPosition;
+use Filament\Support\Icons\Heroicon;
+
+return [
+    'actions' => [
+        'enabled' => true,
+        'icon_position' => IconPosition::After,
+        'icons' => [EditAction::class => Heroicon::OutlinedPencilSquare],
+        'forms' => ['save' => Heroicon::ArrowDownOnSquareStack],
+        'modals' => ['icon_position' => IconPosition::Before],
+    ],
+];
+```
+
+- **Standard actions** use outlined icons for Create, Edit, View, Delete, Restore, Force Delete and the corresponding three bulk deletion and restoration actions. The map matches these nine concrete Filament classes. Table and grouped icons take precedence where Filament supplies them. Set an icon map entry to `null` to keep Filament’s own behavior.
+- **Resource forms** use `create` (plus), `create_another` (plus circle), `save` (check) and `cancel` (X). These apply to native CreateRecord and EditRecord footer actions. A relocated create or save button also qualifies when it submits the matching form. Set a key to `null` to skip its icon.
+- **Modal footers** inherit the trigger icon on submit and use an X for cancel. Disable inheritance with `modals.inherit_action_icon` set to `false`, or clear `modals.cancel` with `null`. An explicit `modalSubmitAction()` or `modalCancelAction()` callback replaces that button’s preset, including its position. Hidden and extra buttons retain their behavior.
+- **Position** follows `actions.icon_position` even with the expanded preset disabled. The `forms` and `modals` sections each accept their own `icon_position` and `enabled` settings. Set either section’s `enabled` to `false` to skip that section. Filament controls layout in dropdown menus.
+
+With the actions modifier active, use these shortcuts independently of the expanded preset.
+
+```php
+use Athphane\FilamentSupport\Enums\ActionAppearance;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+
+EditAction::make()->iconStart();
+
+Action::make('downloadReport')
+    ->appearance(ActionAppearance::Download)
+    ->iconEnd()
+    ->url('/reports/download');
+```
+
+Choose from `Download`, `OpenExternal`, `Print`, `SendEmail`, `Refresh`, `Archive`, `Revoke` and `Preview`. Each preset sets only the icon. Configure URLs, handlers, authorization, confirmation and labels in the application. A later `icon()` or `iconPosition()` wins. Use `icon(null)` to remove an icon.
 
 ### Resource actions
 

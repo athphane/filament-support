@@ -1,5 +1,8 @@
 <?php
 
+use Athphane\FilamentSupport\Support\ActionDefaults;
+use Filament\Support\Enums\IconPosition;
+
 return [
     'modifiers' => [
         'forms' => env('FILAMENT_SUPPORT_MODIFIER_FORMS', true),
@@ -7,6 +10,14 @@ return [
         'tables' => env('FILAMENT_SUPPORT_MODIFIER_TABLES', true),
         'infolists' => env('FILAMENT_SUPPORT_MODIFIER_INFOLISTS', true),
         'summarizers' => env('FILAMENT_SUPPORT_MODIFIER_SUMMARIZERS', true),
+    ],
+
+    'actions' => [
+        'enabled' => false,
+        'icon_position' => IconPosition::After,
+        'icons' => ActionDefaults::ICONS,
+        'forms' => ActionDefaults::FORMS,
+        'modals' => ActionDefaults::MODALS,
     ],
 
     'uploads' => [

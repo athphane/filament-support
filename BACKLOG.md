@@ -71,7 +71,17 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Nested relationship titles.** Eager-load nested model paths without overwriting constraints or mistaking JSON keys for relations.
 - [x] **Nested resource links.** Keep rows readable when a required parent route parameter is missing. Preserve authorization.
 - [x] **Timestamp callbacks.** Supply a consistent entry context for typed placeholders, including group-level access.
-- [ ] **Release v1.7.1.** Run the compatibility matrix and verify the published archive before consumer upgrades.
+- [x] **Release v1.7.1.** All 12 matrix jobs passed. Verified the Packagist archive against the tagged source.
+
+## v1.8.0 — Action appearance defaults
+
+- [x] **Standard actions.** Set icons for nine CRUD and bulk actions and preserve table and group icons where available.
+- [x] **Form buttons.** Scope create, create another, save and cancel defaults to resource forms. Avoid unrelated names.
+- [x] **Modal footers.** Inherit the trigger icon on submit and set a cancel icon. Respect custom and hidden buttons.
+- [x] **Positioning.** Support global, form and modal positions plus fluent iconStart() and iconEnd() overrides.
+- [x] **Appearance presets.** Add eight explicit icon presets without changing labels, permissions or behavior.
+- [x] **Configuration.** Keep existing defaults, allow opt-in with partial overrides and document migration and regression coverage.
+- [ ] **Release v1.8.0.** Run the compatibility matrix and verify the published distribution.
 
 ## Dependency maintenance
 
