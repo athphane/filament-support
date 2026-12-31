@@ -5,14 +5,23 @@
             'fi-ta-text-description' => $row['description'],
             'fi-font-' . $row['weight'] => $row['weight'] !== null,
         ])>
-            @if ($row['icon'])
-                {{ \Filament\Support\generate_icon_html($row['icon']) }}
-            @endif
             @if ($row['url'])
-                <a class="fi-link" href="{{ $row['url'] }}" @if ($shouldOpenUrlInNewTab()) target="_blank" rel="noopener noreferrer" @endif>
+                @php($newTab = $shouldOpenUrlInNewTab())
+                <x-filament::link
+                    :href="$row['url']"
+                    :icon="$row['icon']"
+                    :weight="$row['weight']"
+                    color="primary"
+                    size="sm"
+                    :target="$newTab ? '_blank' : null"
+                    :rel="$newTab ? 'noopener noreferrer' : null"
+                >
                     {{ $row['text'] }}
-                </a>
+                </x-filament::link>
             @else
+                @if ($row['icon'])
+                    {{ \Filament\Support\generate_icon_html($row['icon']) }}
+                @endif
                 {{ $row['text'] }}
             @endif
         </div>

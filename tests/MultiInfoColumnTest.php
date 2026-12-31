@@ -7,6 +7,7 @@ use Filament\Panel;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Resources\Resource;
 use Filament\Support\Enums\FontWeight;
+use Filament\Support\SupportServiceProvider;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\HtmlString;
+use Livewire\LivewireServiceProvider;
+
+beforeEach(function (): void {
+    app()->register(LivewireServiceProvider::class);
+    app()->register(SupportServiceProvider::class);
+});
 
 it('escapes plain rows and preserves explicitly trusted markup', function (): void {
     $column = MultiInfoColumn::make('name')
@@ -120,8 +127,13 @@ it('links authorized records by route key and displays restricted records as tex
 
     $html = $column->toHtml();
     expect($column->isClickDisabled())->toBeTrue()
-        ->and($html)->toContain('/clients/acme/edit', 'Client', 'Private', 'target="_blank"');
-    expect(str_contains($html, '/clients/hidden/edit'))->toBeFalse();
+        ->and($html)->toContain('/clients/acme/edit', 'Client', 'Private', 'target="_blank"', 'rel="noopener noreferrer"')
+        ->and(str($html)->between('<a ', '</a>')->toString())->toContain('fi-color-primary', '<svg', 'Client');
+    expect(str_contains($html, '/clients/hidden/edit'))->toBeFalse()
+        ->and(substr_count($html, 'fi-color-primary'))->toBe(1);
+
+    $record->getRelation('project')->setAttribute('editable', true);
+    expect(substr_count($column->toHtml(), 'fi-color-primary'))->toBe(2);
 });
 
 it('omits missing relationships and keeps unregistered records unlinked', function (): void {
@@ -177,6 +189,11 @@ class MultiInfoRecord extends Model
 class MultiInfoResource extends Resource
 {
     protected static ?string $model = MultiInfoRecord::class;
+
+    public static function getNavigationIcon(): HtmlString
+    {
+        return new HtmlString('<svg aria-hidden="true"></svg>');
+    }
 
     public static function getRouteBaseName(?Panel $panel = null): string
     {

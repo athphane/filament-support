@@ -2,6 +2,10 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.6.2 - 2026-12-31
+
+- Restore the panel’s primary color for linked relationship names and icons in `MultiInfoColumn`. Descriptions and unlinked rows keep their neutral styling.
+
 ## v1.6.1 - 2026-12-31
 
 - Preserve whitespace in password fields. Ordinary text fields now trim before validation and storage, so slug uniqueness checks use the stored value. Use `trim(false)` on fields where spaces matter.
