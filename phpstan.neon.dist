@@ -29,6 +29,8 @@ parameters:
         - tests/ViewOnWebsiteActionTest.php
         - tests/MacroSupportTest.php
         - tests/ActionAppearanceTest.php
+        - tests/ActionIconAliasTest.php
+        - tests/ActionIconResolverTest.php
         - tests/FormActionDefaultsTest.php
         - tests/ModalActionDefaultsTest.php
         - tests/StandardActionDefaultsTest.php

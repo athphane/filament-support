@@ -2,49 +2,52 @@
 
 namespace Athphane\FilamentSupport\Support;
 
+use Athphane\FilamentSupport\Enums\ActionIconAlias;
+use Closure;
 use Filament\Actions\Action;
 
 /** @internal Configure only Filament's generated modal footer buttons. */
 final class ModalActionDefaults
 {
-    /** @param array<string, mixed> $settings */
-    public static function apply(Action $action, array $settings): void
+    /**
+     * Prepare reusable callbacks without retaining the trigger or any record.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array{Closure, ?Closure}
+     */
+    public static function callbacks(array $settings, ActionIconResolver $resolver): array
     {
         $inherit = $settings['inherit_action_icon'] ?? false;
+        $fallback = $settings['submit_fallback'] ?? null;
         $cancel = $settings['cancel'] ?? null;
         $position = $settings['icon_position'] ?? null;
 
-        if ($inherit || $position !== null) {
-            // Filament injects the footer button by name and the current trigger by type.
-            $action->modalSubmitAction(static function (Action $action, Action $trigger) use ($inherit, $position): Action {
-                if ($inherit) {
-                    $fallback = $trigger->getGroup() !== null || $trigger->getView() === Action::GROUPED_VIEW
-                        ? $trigger->getGroupedIcon()
-                        : ($trigger->hasTable() ? $trigger->getTableIcon() : null);
+        // Filament injects the footer button by name and the current trigger by type.
+        $submit = static function (Action $action, Action $trigger) use ($resolver, $inherit, $fallback, $position): Action {
+            $icon = $resolver->resolveModalSubmit($trigger, $fallback, $inherit);
+            if ($icon !== null) {
+                $action->icon($icon);
+            }
 
-                    $action->icon($trigger->getIcon(default: $fallback));
-                }
+            if ($position !== null) {
+                $action->iconPosition($position);
+            }
 
-                if ($position !== null) {
-                    $action->iconPosition($position);
-                }
+            return $action;
+        };
 
-                return $action;
-            });
-        }
+        $dismiss = static function (Action $action) use ($resolver, $cancel, $position): Action {
+            if ($cancel !== null) {
+                $action->icon($resolver->resolveAlias(ActionIconAlias::ModalCancel, $cancel));
+            }
 
-        if ($cancel !== null || $position !== null) {
-            $action->modalCancelAction(static function (Action $action) use ($cancel, $position): Action {
-                if ($cancel !== null) {
-                    $action->icon($cancel);
-                }
+            if ($position !== null) {
+                $action->iconPosition($position);
+            }
 
-                if ($position !== null) {
-                    $action->iconPosition($position);
-                }
+            return $action;
+        };
 
-                return $action;
-            });
-        }
+        return [$submit, $cancel !== null || $position !== null ? $dismiss : null];
     }
 }

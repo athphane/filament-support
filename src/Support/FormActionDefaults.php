@@ -2,6 +2,7 @@
 
 namespace Athphane\FilamentSupport\Support;
 
+use Athphane\FilamentSupport\Enums\ActionIconAlias;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
@@ -15,7 +16,7 @@ use LogicException;
 final class FormActionDefaults
 {
     /** @param array<string, mixed> $settings */
-    public static function apply(Action $action, array $settings): void
+    public static function apply(Action $action, array $settings, ActionIconResolver $resolver): void
     {
         if ($action::class !== Action::class) {
             return;
@@ -40,7 +41,8 @@ final class FormActionDefaults
 
         if (isset($settings[$key]) && ! $action->hasIcon()) {
             $icon = $settings[$key];
-            $action->icon(static fn (Action $action): string|BackedEnum|Htmlable|null => self::matches($action, $name) ? $icon : null);
+            $alias = ActionIconAlias::forForm($key);
+            $action->icon(static fn (Action $action): string|BackedEnum|Htmlable|null => self::matches($action, $name) ? $resolver->resolveAlias($alias, $icon) : null);
         }
 
         if (isset($settings['icon_position'])) {

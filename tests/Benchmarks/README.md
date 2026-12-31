@@ -12,14 +12,14 @@ The edit fixture performs an indexed existence query per policy check. It still 
 
 ## Reproduce
 
-From a checkout with dependencies installed and the v1.6.0 and v1.7.0 tags available, run these commands from the repository root.
+From a checkout with dependencies installed and the v1.6.0, v1.7.0 and v1.8.0 tags available, run these commands from the repository root.
 
 ```sh
 bash tests/Benchmarks/prepare.sh
 vendor/bin/pest tests/Benchmarks/Rendering.php
 ```
 
-The setup script copies four v1.6.0 rendering classes and the v1.7.0 status tab class to the ignored build directory under a separate namespace. Both variants share the installed dependencies and unchanged Blade template. The benchmark checks rendered output and writes raw per-sample data to `build/benchmark/results.json`. Take the median of each variant’s `ms` values. The benchmark runs separately from the normal test suite.
+The setup script copies the v1.6.0 rendering classes, v1.7.0 status tabs and v1.8.0 action classes to the ignored build directory under a separate namespace. Both variants share the installed dependencies and unchanged Blade template. The benchmark checks rendered output and writes raw per-sample data to `build/benchmark/results.json`. Take the median of each variant’s `ms` values. The benchmark runs separately from the normal test suite.
 
 ## v1.7.0 status badges
 
@@ -42,3 +42,18 @@ Run `bash tests/Benchmarks/prepare.sh` followed by `vendor/bin/pest tests/Benchm
 | Isles MySQL project query, five statuses | 0.455 ms | 0.469 ms |
 
 Both versions issued one query. The separate MySQL measurement alternated the two package versions on the same scoped project query for 40 timed rounds after five warmups. These small local increases reflect the cost observed in this run. Conditional counts let the database compare each visible enum value using the tab filter’s equality rules. A separate case-insensitive SQLite regression test covers mixed-case data.
+
+## v1.8.1 action icons
+
+Run `bash tests/Benchmarks/prepare.sh` then `vendor/bin/pest tests/Benchmarks/ActionIcons.php`. Raw samples are in `build/benchmark/action-icons.json`. The fixture verifies the scoped Filament component manager for each variant and compares the released v1.8.0 modifier against the working tree with resolver caching disabled and enabled. All use the expanded preset. Each batch runs 100 operations. Three warmups precede 21 timed rounds with rotating execution order. SQL logging and output comparisons run separately. The rendered SVG buttons match byte for byte.
+
+| Operation | v1.8.0 ms | Lazy ms | Cached ms | v1.8.0 peak bytes | Lazy peak bytes | Cached peak bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Resolve prebuilt Edit icon | 0.458 | 0.564 | 0.565 | 552 | 552 | 552 |
+| Construct Edit action | 4.338 | 4.369 | 4.116 | 8344 | 7648 | 5368 |
+| Construct and render Edit | 16.740 | 16.952 | 16.583 | 29600 | 29600 | 27320 |
+| Construct and render Print | 14.688 | 15.477 | 14.699 | 27920 | 27544 | 26400 |
+| Construct trigger and resolve footer icons | 8.079 | 9.127 | 8.562 | 11296 | 11520 | 8096 |
+| Explicit icon with unused SQL fallback | 16.802 | 7.468 | 7.045 | 691544 | 651864 | 498720 |
+
+All values are local medians. Peak memory measures incremental PHP allocation above a warmed process, excluding pre-existing caches. In the synthetic fallback scenario the grouped callback runs a SQLite `select 1`. The released version made 100 calls and queries. Both new variants made zero. No other scenario issued SQL. Lazy resolution accounts for most of that gain. Caching reduces construction and allocation costs. Live alias resolution adds about one microsecond per prebuilt Edit lookup in this run. Ordinary modal footers also took longer than v1.8.0. Small timing differences can vary by run.

@@ -81,7 +81,18 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Positioning.** Support global, form and modal positions plus fluent iconStart() and iconEnd() overrides.
 - [x] **Appearance presets.** Add eight explicit icon presets without changing labels, permissions or behavior.
 - [x] **Configuration.** Keep existing defaults, allow opt-in with partial overrides and document migration and regression coverage.
-- [ ] **Release v1.8.0.** Run the compatibility matrix and verify the published distribution.
+- [x] **Release v1.8.0.** All 12 compatibility jobs passed. Verified the published archive and adoption in Athfan and Isles.
+
+## v1.8.1 — Action icon resolution
+
+- [x] **Central resolver.** Share resolution across standard actions, form actions, modal footers and appearance presets.
+- [x] **Filament aliases.** Provide native aliases and test replacement after registration.
+- [x] **Rendering context.** Distinguish button groups from dropdowns and table actions on cloned components.
+- [x] **Lazy fallbacks.** Avoid unused callbacks and SQL. Respect explicit icon suppression.
+- [x] **Override precedence.** Preserve application defaults and individual overrides and document Filament setup order.
+- [x] **Scoped caching.** Compare v1.8.0, lazy and cached variants. Check memory, SQL, timing and callback counts without sharing record state.
+- [x] **Modal fallback.** Allow an optional submit icon when no trigger icon is available.
+- [ ] **Release v1.8.1.** Verify the compatibility matrix and release archive.
 
 ## Dependency maintenance
 

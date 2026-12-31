@@ -259,6 +259,38 @@ Action::make('downloadReport')
 
 Choose from `Download`, `OpenExternal`, `Print`, `SendEmail`, `Refresh`, `Archive`, `Revoke` and `Preview`. Each preset sets only the icon. Configure URLs, handlers, authorization, confirmation and labels in the application. A later `icon()` or `iconPosition()` wins. Use `icon(null)` to remove an icon.
 
+#### Native icon aliases and modal fallbacks
+
+Register package aliases in your application service provider’s `boot()` method. The [23 aliases](src/Enums/ActionIconAlias.php) cover the nine standard actions, four form buttons, two modal buttons and eight appearance presets. `Create` selects the standard action and `FormCreate` selects the resource form button.
+
+```php
+use Athphane\FilamentSupport\Enums\ActionIconAlias;
+use Filament\Support\Facades\FilamentIcon;
+use Filament\Support\Icons\Heroicon;
+
+FilamentIcon::register([
+    ActionIconAlias::Save->value => Heroicon::ArrowDownOnSquareStack,
+    ActionIconAlias::Download->value => 'heroicon-o-cloud-arrow-down',
+]);
+```
+
+For a default confirmation icon on actions without a trigger icon, set the following in `config/filament-support.php`.
+
+```php
+'actions' => [
+    'enabled' => true,
+    'modals' => ['submit_fallback' => Heroicon::OutlinedCheck],
+],
+```
+
+- An explicit `icon()` wins. With inheritance enabled, `icon(null)` suppresses the submit icon too. A closure returning null permits fallbacks.
+- Application `Action::configureUsing()` icon defaults take precedence on the six standard single actions. Filament sets bulk icons during concrete setup. Use a concrete bulk action’s `configureUsing()` after package boot or a global `isImportant: true` callback to override those.
+- Dropdowns use grouped icons. Button groups use ordinary buttons, including the table icon when attached to a table. The package alias takes precedence over a configured preset icon when no contextual icon applies. A null class or form mapping opts out of that preset.
+- Submit inherits the visible trigger icon first, then uses `ModalSubmit`, then `submit_fallback` (default null). With inheritance off it starts at the alias. `ModalCancel` overrides the configured cancel icon unless cancel is disabled. Explicit footer callbacks still replace these defaults.
+- The scoped resolver reuses settings and callbacks. It reads the live registry when resolving icons, and evaluates record-dependent callbacks on the current action. Appearance presets select the alias when `appearance()` is called.
+
+Use `app(\Athphane\FilamentSupport\Support\ActionIconResolver::class)->resolveIcon($action)` to read the icon after attaching the action to its table or group. See the [benchmark](tests/Benchmarks/README.md#v181-action-icons) for measured tradeoffs.
+
 ### Resource actions
 
 ```php

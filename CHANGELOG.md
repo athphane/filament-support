@@ -2,6 +2,13 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.8.1 - 2027-01-01
+
+- Resolve icons according to the rendered action view, including button groups and table dropdowns.
+- Support 23 native Filament aliases and preserve application icon overrides on standard single actions.
+- Resolve modal fallbacks lazily and add the optional `actions.modals.submit_fallback` icon.
+- Cache preset settings and reusable callbacks within each request. Keep alias changes and record-specific icons live.
+
 ## v1.8.0 - 2027-01-01
 
 - Opt into standard action, resource form and modal footer icons with `actions.enabled`. Existing installations keep the current Create and Delete icons and trailing position.

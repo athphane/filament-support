@@ -44,7 +44,7 @@ it('respects contextual icons when a cloned action is attached to a table or gro
     $original = EditAction::make();
     $row = (clone $original)->table($table);
     $grouped = (clone $original)->groupedIcon('custom-group');
-    ActionGroup::make([$grouped]);
+    ActionGroup::make([$grouped])->getActions();
 
     expect($row->getIcon(default: $row->getTableIcon()))->toBe(Heroicon::PencilSquare)
         ->and($grouped->getIcon(default: $grouped->getGroupedIcon()))->toBe('custom-group')

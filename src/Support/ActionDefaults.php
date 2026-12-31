@@ -41,6 +41,7 @@ final class ActionDefaults
         'enabled' => true,
         'icon_position' => null,
         'inherit_action_icon' => true,
+        'submit_fallback' => null,
         'cancel' => Heroicon::OutlinedXMark,
     ];
 }

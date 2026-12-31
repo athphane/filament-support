@@ -7,6 +7,7 @@ use Athphane\FilamentSupport\Modifiers\FilamentForms;
 use Athphane\FilamentSupport\Modifiers\FilamentInfolists;
 use Athphane\FilamentSupport\Modifiers\FilamentSummarizers;
 use Athphane\FilamentSupport\Modifiers\FilamentTables;
+use Athphane\FilamentSupport\Support\ActionIconResolver;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -25,6 +26,11 @@ class FilamentSupportServiceProvider extends PackageServiceProvider
             ->hasViews();
         // ->hasMigration('create_filament_support_table')
         // ->hasCommand(FilamentSupportCommand::class)
+    }
+
+    public function registeringPackage(): void
+    {
+        $this->app->scoped(ActionIconResolver::class);
     }
 
     public function bootingPackage(): void

@@ -3,13 +3,14 @@
 namespace Athphane\FilamentSupport\Modifiers;
 
 use Athphane\FilamentSupport\Enums\ActionAppearance;
-use Athphane\FilamentSupport\Support\ActionDefaults;
-use Athphane\FilamentSupport\Support\FormActionDefaults;
-use Athphane\FilamentSupport\Support\ModalActionDefaults;
-use Athphane\FilamentSupport\Support\StandardActionDefaults;
+use Athphane\FilamentSupport\Support\ActionIconResolver;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreBulkAction;
 use Filament\Support\Enums\IconPosition;
 use Filament\Support\Icons\Heroicon;
 
@@ -23,31 +24,25 @@ class FilamentActions
             $settings = config('filament-support.actions', []);
             $action->iconPosition($settings['icon_position'] ?? IconPosition::After);
 
-            if (empty($settings['enabled'])) {
-                return;
-            }
-
-            $forms = ($settings['forms'] ?? []) + ActionDefaults::FORMS;
-            if ($forms['enabled']) {
-                FormActionDefaults::apply($action, $forms);
-            }
-
-            $modals = ($settings['modals'] ?? []) + ActionDefaults::MODALS;
-            if ($modals['enabled']) {
-                ModalActionDefaults::apply($action, $modals);
+            if (! empty($settings['enabled'])) {
+                app(ActionIconResolver::class)->configure($action, $settings);
             }
         });
 
-        // Bulk actions set icons during their own setUp(), after base Action configuration.
-        foreach (array_keys(ActionDefaults::ICONS) as $class) {
-            $class::configureUsing(static function (Action $action): void {
+        foreach ([DeleteBulkAction::class, RestoreBulkAction::class, ForceDeleteBulkAction::class] as $class) {
+            $class::configureUsing(static function (BulkAction $action): void {
                 $settings = config('filament-support.actions', []);
                 if (! empty($settings['enabled'])) {
-                    StandardActionDefaults::apply($action, ($settings['icons'] ?? []) + ActionDefaults::ICONS);
-                } elseif ($action instanceof CreateAction) {
-                    $action->icon(Heroicon::Plus);
-                } elseif ($action instanceof DeleteAction) {
-                    $action->icon(Heroicon::OutlinedTrash);
+                    app(ActionIconResolver::class)->configureBulk($action, $settings);
+                }
+            });
+        }
+
+        // Preserve the original configuration order for applications without the preset.
+        foreach ([CreateAction::class, DeleteAction::class] as $class) {
+            $class::configureUsing(static function (Action $action): void {
+                if (! config('filament-support.actions.enabled', false)) {
+                    $action->icon($action instanceof CreateAction ? Heroicon::Plus : Heroicon::OutlinedTrash);
                 }
             });
         }
@@ -69,7 +64,7 @@ class FilamentActions
 
         if (! Action::hasMacro('appearance')) {
             Action::macro('appearance', function (ActionAppearance $appearance): Action {
-                return $this->icon($appearance->icon());
+                return $this->icon(app(ActionIconResolver::class)->resolveAppearance($appearance));
             });
         }
     }
