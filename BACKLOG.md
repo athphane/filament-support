@@ -37,7 +37,7 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Publish the Livewire constraint.** v1.5.1 excludes affected Livewire versions. Both applications deployed the critical fixes directly.
 - [x] **Triage remaining advisories.** Updated the local package lockfile for egulias/email-validator, league/commonmark, nette/php-generator and openspout/openspout. Composer found no remaining advisories. The lockfile is ignored, so downstream applications need their own lockfile updates.
 - [x] **Roll out the remaining application fixes.** Verified filament-support v1.5.1 deployments on Athfan (`6189a9b`) and Isles (`7d6e2c2`). On 2026-12-31, `composer audit --no-dev` on each server reported only the newly published OpenSpout advisory.
-- [ ] **Deploy the OpenSpout patch.** Both application lockfiles now select 4.33.3 locally for [GHSA-2fvc-2hc6-3v92](https://github.com/openspout/openspout/security/advisories/GHSA-2fvc-2hc6-3v92). Deploy both apps and repeat the installed production audits.
+- [x] **Deploy the OpenSpout patch.** Verified OpenSpout 4.33.3 for [GHSA-2fvc-2hc6-3v92](https://github.com/openspout/openspout/security/advisories/GHSA-2fvc-2hc6-3v92) on Athfan (`5d89ee1`) and Isles (`24714c7`). On 2026-12-31, `composer audit --no-dev` reported zero advisories for installed packages on both servers.
 
 ## Deferred until a major release is justified
 
