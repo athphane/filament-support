@@ -60,7 +60,7 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **MoneyInput.** Support currency prefixes, configurable decimal precision and signed adjustments without changing storage units.
 - [x] **Macro tooling.** Distribute IDE and PHPStan declarations for all nine macros. Verify consumer analysis and release contents.
 - [x] **MultiInfoColumn.** Allow independent view and edit destinations with opt-in view fallback. Check authorization, missing pages and custom keys.
-- [ ] **Release v1.7.0.** Publish after the Laravel compatibility matrix passes.
+- [x] **Release v1.7.0.** [Published on GitHub](https://github.com/athphane/filament-support/releases/tag/v1.7.0) and Packagist after [all 12 compatibility jobs passed](https://github.com/athphane/filament-support/actions/runs/53011239057).
 - [ ] **Consumer adoption.** Migrate matching Athfan and Isles usages after publication. Keep financial calculations and application scopes local.
 
 ## Dependency maintenance
