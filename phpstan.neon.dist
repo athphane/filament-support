@@ -18,4 +18,9 @@ parameters:
         - tests/ResourceHelpersTest.php
         - tests/TableFiltersTest.php
         - tests/TableIntegrationTest.php
+        - tests/MultiInfoColumnTest.php
+        - tests/ResourceActionsTest.php
+        - tests/SlugInputTest.php
+        - tests/TimestampsTest.php
+        - tests/ViewOnWebsiteActionTest.php
     tmpDir: build/phpstan

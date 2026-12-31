@@ -1,0 +1,151 @@
+<?php
+
+namespace Athphane\FilamentSupport\Tables\Columns;
+
+use Closure;
+use Filament\Facades\Filament;
+use Filament\Support\Concerns\CanWrap;
+use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\Column;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
+
+/** Display two lines of content or a pair of related records. */
+class MultiInfoColumn extends Column
+{
+    use CanWrap;
+
+    protected string $view = 'filament-support::tables.columns.multi-info-column';
+
+    /** @var array{string, string}|null */
+    protected ?array $relationships = null;
+
+    /** @var array{string, string} */
+    protected array $titleAttributes = ['name', 'name'];
+
+    protected string|Htmlable|Closure|null $rowOne = null;
+
+    protected string|Htmlable|Closure|null $rowTwo = null;
+
+    protected string|Htmlable|Closure|null $description = null;
+
+    protected FontWeight|string|Closure|null $rowOneWeight = null;
+
+    protected FontWeight|string|Closure|null $rowTwoWeight = null;
+
+    /** Display two to-one relationships with independent resource links. */
+    public function relationships(string $primary, string $secondary): static
+    {
+        $this->relationships = [$primary, $secondary];
+
+        // The table must not wrap the two links in another anchor.
+        return $this->disabledClick();
+    }
+
+    /** Select the display attribute for each related record. */
+    public function titleAttributes(string $primary = 'name', string $secondary = 'name'): static
+    {
+        $this->titleAttributes = [$primary, $secondary];
+
+        return $this;
+    }
+
+    /** Override the primary line, which defaults to the column state. */
+    public function rowOne(string|Htmlable|Closure|null $rowOne): static
+    {
+        $this->rowOne = $rowOne;
+
+        return $this;
+    }
+
+    /** Set the secondary line. */
+    public function rowTwo(string|Htmlable|Closure|null $rowTwo): static
+    {
+        $this->rowTwo = $rowTwo;
+
+        return $this;
+    }
+
+    /** Replace the secondary line with a muted, unlinked description. */
+    public function description(string|Htmlable|Closure|null $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    /** Set the primary line's font weight. */
+    public function rowOneWeight(FontWeight|string|Closure|null $weight): static
+    {
+        $this->rowOneWeight = $weight;
+
+        return $this;
+    }
+
+    /** Set the secondary line's font weight. */
+    public function rowTwoWeight(FontWeight|string|Closure|null $weight): static
+    {
+        $this->rowTwoWeight = $weight;
+
+        return $this;
+    }
+
+    /** Preserve eager-loading constraints applied by the application. */
+    public function applyEagerLoading(Builder|Relation $query): Builder|Relation
+    {
+        $query = parent::applyEagerLoading($query);
+
+        foreach ($this->relationships ?? [] as $relationship) {
+            if (! array_key_exists($relationship, $query->getEagerLoads())) {
+                $query->with($relationship);
+            }
+        }
+
+        return $query;
+    }
+
+    /**
+     * @return array<int, array{text: mixed, url: ?string, icon: mixed, weight: ?string, description: bool}>
+     */
+    public function getRows(): array
+    {
+        $rows = [];
+
+        foreach ([$this->rowOne, $this->rowTwo] as $index => $content) {
+            $description = $index === 1 && $this->description !== null;
+            $relationship = $description ? null : ($this->relationships[$index] ?? null);
+            $model = $relationship === null ? null : data_get($this->getRecord(), $relationship);
+            $text = match (true) {
+                $description => $this->evaluate($this->description),
+                $relationship !== null => data_get($model, $this->titleAttributes[$index]),
+                $index === 0 && $content === null => $this->getState(),
+                default => $this->evaluate($content),
+            };
+
+            if (blank($text)) {
+                continue;
+            }
+
+            $url = $icon = null;
+            if ($model instanceof Model && ($resource = Filament::getCurrentPanel()?->getModelResource($model))) {
+                $icon = $resource::getNavigationIcon();
+
+                if ($resource::hasPage('edit') && $resource::canAccess() && $resource::canEdit($model)) {
+                    $attribute = $resource::getRecordRouteKeyName();
+                    $key = $attribute === null ? $model->getRouteKey() : $model->getAttribute($attribute);
+                    if (filled($key)) {
+                        $url = $resource::getUrl('edit', ['record' => $key]);
+                    }
+                }
+            }
+
+            $weight = $this->evaluate($index === 0 ? $this->rowOneWeight : $this->rowTwoWeight);
+            $weight = $weight instanceof FontWeight ? $weight : FontWeight::tryFrom($weight ?? '');
+            $rows[] = ['text' => $text, 'url' => $url, 'icon' => $icon, 'weight' => $weight?->value, 'description' => $description];
+        }
+
+        return $rows;
+    }
+}

@@ -2,6 +2,12 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.6.0 - 2026-12-31
+
+- Show two lines of text or linked relationships with `MultiInfoColumn`.
+- Add `SlugInput` for record-aware uniqueness and `Timestamps` for paired creation and update entries.
+- Open resource pages with `CreateResourceAction` and `EditResourceAction`. Switch between public and preview links with `ViewOnWebsiteAction`.
+
 ## v1.5.1 - 2026-12-31
 
 - Exclude Livewire 4.3.2 through 4.4.13 in Composer. Applications on affected versions should upgrade to Livewire 4.4.14 or later. See the [Livewire security advisory](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p).

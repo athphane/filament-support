@@ -1,0 +1,65 @@
+<?php
+
+use Athphane\FilamentSupport\Infolists\Components\Timestamps;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Contracts\HasSchemas;
+use Filament\Schemas\Schema;
+use Illuminate\Foundation\Auth\User;
+use Livewire\Component;
+use Livewire\LivewireServiceProvider;
+use PHPUnit\Framework\Assert;
+
+function timestampTestSchema(): Schema
+{
+    app()->register(LivewireServiceProvider::class);
+
+    return Schema::make(new class extends Component implements HasSchemas
+    {
+        use InteractsWithSchemas;
+    });
+}
+
+/** @return array{TextEntry, TextEntry} */
+function timestampTestEntries(Schema $schema): array
+{
+    [$created, $updated] = $schema->getComponents()[0]->getChildComponents();
+    Assert::assertInstanceOf(TextEntry::class, $created);
+    Assert::assertInstanceOf(TextEntry::class, $updated);
+
+    return [$created, $updated];
+}
+
+it('shows native date time entries and optionally hides them on create', function (): void {
+    $schema = timestampTestSchema()->operation('create')->components([Timestamps::make(), Timestamps::make()->hiddenOnCreate()]);
+
+    expect($schema->getComponents())->toHaveCount(1);
+
+    [$created, $updated] = timestampTestEntries($schema);
+    expect($created->getName())->toBe('created_at')
+        ->and($updated->getName())->toBe('updated_at')
+        ->and($created->getLabel())->toBe('Created')
+        ->and($updated->getLabel())->toBe('Updated')
+        ->and($created->isDateTime())->toBeTrue()
+        ->and($updated->isDateTime())->toBeTrue();
+});
+
+it('reads relative timestamps and handles missing values on edit', function (): void {
+    $schema = timestampTestSchema()->operation('edit')->model((new User)->forceFill(['created_at' => now()->subDays(2)]))
+        ->components([Timestamps::make()->since()->hiddenOnCreate()]);
+
+    [$created, $updated] = timestampTestEntries($schema);
+    expect($created->formatState($created->getState()))->toBe('2 days ago')
+        ->and($updated->getState())->toBeNull();
+});
+
+it('supports custom attributes, labels and absolute formats', function (): void {
+    $schema = timestampTestSchema()->operation('view')->model((new User)->forceFill(['added' => '2026-01-01', 'changed' => '2026-01-02']))
+        ->components([Timestamps::make()->attributes('added', 'changed')->labels('Added', 'Changed')->dateTime('Y-m-d')]);
+
+    [$created, $updated] = timestampTestEntries($schema);
+    expect($created->getLabel())->toBe('Added')
+        ->and($updated->getLabel())->toBe('Changed')
+        ->and($created->formatState($created->getState()))->toBe('2026-01-01')
+        ->and($updated->formatState($updated->getState()))->toBe('2026-01-02');
+});

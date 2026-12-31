@@ -30,6 +30,16 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Athfan.** [Merged the migration](https://github.com/athphane/athfan.com/commit/83c40cd) for uploads, category links, search shortcuts, publishing controls and visit charts. All 104 local Filament tests passed.
 - [x] **Isles Consulting.** [Merged PR #28](https://github.com/athphane/isles-consulting/pull/28) for resource links, panel shortcuts, column visibility, date and selected-record filters, and publishing controls. All 1,406 CI tests passed.
 
+## v1.6.0 — Opt-in Filament components
+
+- [x] **MultiInfoColumn.** Show two rows, descriptions and related records. Test escaping, nullable relationships, authorization and custom record keys.
+- [x] **SlugInput.** Pair with `hasSlugField()`. Test uniqueness on create and edit, including unchanged slugs.
+- [x] **Resource actions.** Link to authorized create and edit pages from relation managers. Cover custom parameters and record routing.
+- [x] **Timestamps.** Group created and updated entries with relative or absolute display and optional create visibility.
+- [x] **ViewOnWebsiteAction.** Choose public or preview links using application callbacks. Test lazy evaluation and label overrides.
+- [ ] **Release v1.6.0.** Verify the Laravel 12 and 13 CI matrix before publishing to GitHub and Packagist.
+- [ ] **Adopt in Athfan and Isles.** Migrate matching usages after release, preserving application-specific policies, signed URLs and slug rules.
+
 ## Dependency maintenance
 
 - [x] **Review Composer advisories.** Audited all three lockfiles with and without development dependencies on 2026-12-30. The package lockfile is local only. Both applications used filament-support v1.5.0 at the time.

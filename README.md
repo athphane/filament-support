@@ -9,7 +9,7 @@ Helper traits, base component configs, and shared utilities for Filament.
 
 ## Installation
 
-Version 1.5 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
+Version 1.6 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
 
 You can install the package via composer:
 
@@ -135,7 +135,75 @@ return ChartData::fromCounts(['desktop' => 20, 'mobile' => 31])
     ->toArray();
 ```
 
+### Two-row table columns
+
+```php
+use Athphane\FilamentSupport\Tables\Columns\MultiInfoColumn;
+
+MultiInfoColumn::make('client_id')
+    ->relationships('client', 'project')
+    ->titleAttributes('name', 'code')
+    ->wrap();
+
+MultiInfoColumn::make('title')
+    ->rowTwo(fn ($record) => $record->excerpt);
+```
+
+The relationship preset loads two to-one relationships and links each title to its authorized edit page in the current panel. Without an accessible edit page the title remains plain text. For custom rows, the primary value defaults to the column state. Use `rowOne()` to replace it and `description()` to take precedence over `rowTwo()`. Strings are escaped. Only pass trusted markup as `Htmlable`.
+
+### Resource actions
+
+```php
+use Athphane\FilamentSupport\Actions\CreateResourceAction;
+use Athphane\FilamentSupport\Actions\EditResourceAction;
+
+$table
+    ->headerActions([
+        CreateResourceAction::make(InvoiceResource::class)
+            ->parameters(['client_id' => $this->getOwnerRecord()->getKey()]),
+    ])
+    ->recordActions([
+        EditResourceAction::make(InvoiceResource::class),
+    ]);
+```
+
+These actions open the full resource page in a new tab. Use `openUrlInNewTab(false)` for same-tab navigation. Use `make('new-invoice')->resource(InvoiceResource::class)` to give an action a distinct name. The target resource controls access and must expose the requested page. Validate prefilled query parameters in the destination application.
+
+### Website and preview links
+
+```php
+use Athphane\FilamentSupport\Actions\ViewOnWebsiteAction;
+use Illuminate\Support\Facades\URL;
+
+ViewOnWebsiteAction::make()
+    ->url(fn ($record) => route('posts.show', $record->slug))
+    ->previewUrl(
+        fn ($record) => URL::temporarySignedRoute('posts.show', now()->addHour(), ['post' => $record->slug]),
+        when: fn ($record) => ! $record->isPublished(),
+    );
+```
+
+Omit `previewUrl()` for a public link only. The selected URL callback runs on demand and the label switches between “View on Website” and “Preview on Website”. Use HTTP(S) URLs or root-relative paths. Keep publication checks, preview authorization and signature verification in your application.
+
 ### Components
+
+#### Slugs and timestamps
+
+```php
+use Athphane\FilamentSupport\Forms\Components\SlugInput;
+use Athphane\FilamentSupport\Infolists\Components\Timestamps;
+use Filament\Forms\Components\TextInput;
+
+TextInput::make('title')->hasSlugField();
+SlugInput::make()->required()->uniqueRecord();
+
+Timestamps::make()->since()->hiddenOnCreate()->columns(2);
+```
+
+With form modifiers enabled, the title populates `slug` on blur during creation. The input works independently and `uniqueRecord()` uses Filament’s unique rule, ignoring the current record on edit. For scoped uniqueness use `modifyRuleUsing` and enforce the same constraint in the database.
+
+`Timestamps` displays read-only `created_at` and `updated_at` entries in forms or infolists. It defaults to absolute dates. Customize with `dateTime('Y-m-d')`, `attributes('created_on', 'changed_on')` or `labels('Added', 'Changed')`.
+
 
 #### Coordinate (Form Component)
 
