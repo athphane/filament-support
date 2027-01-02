@@ -10,3 +10,4 @@ git show 'v1.7.0:src/Support/StatusTabs.php' | sed 's/^namespace Athphane/namesp
 for src in Modifiers/FilamentActions Enums/ActionAppearance Support/{ActionDefaults,FormActionDefaults,ModalActionDefaults,StandardActionDefaults}; do
     git show "v1.8.0:src/$src.php" | sed -E 's/^(namespace|use) Athphane/\1 Baseline\\Athphane/' > "build/benchmark/$(basename "$src").php"
 done
+git show 'v1.8.1:src/Tables/Columns/MultiInfoColumn.php' | sed 's/^namespace Athphane/namespace Released181\\Athphane/' > build/benchmark/MultiInfo181.php

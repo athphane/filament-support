@@ -2,6 +2,8 @@
 
 namespace Athphane\FilamentSupport\Modifiers;
 
+use Athphane\FilamentSupport\Support\ExternalLink;
+use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -15,6 +17,14 @@ class FilamentTables
 {
     public static function call(): void
     {
+        if (! TextColumn::hasMacro('externalLink')) {
+            TextColumn::macro('externalLink', function (string|Closure|null $url = null): TextColumn {
+                ExternalLink::apply($this, $url);
+
+                return $this;
+            });
+        }
+
         // Make sure all table columns are in title case
         TextColumn::configureUsing(function (TextColumn $column) {
             $column->label(str($column->getLabel())->title());

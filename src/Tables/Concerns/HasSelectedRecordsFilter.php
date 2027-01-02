@@ -27,8 +27,9 @@ trait HasSelectedRecordsFilter
     #[Unexposed]
     public function bootedHasSelectedRecordsFilter(): void
     {
+        $this->configureSelectedRecordsQuery();
+
         $this->getTable()
-            ->modifyQueryUsing(fn (Builder $query): Builder => $this->applySelectedRecordsFilter($query))
             ->pushToolbarActions([
                 BulkAction::make('filter')
                     ->label(__('Filter selected records'))
@@ -54,6 +55,25 @@ trait HasSelectedRecordsFilter
                     ->visible(fn (): bool => $this->filterIds !== '')
                     ->action(fn () => $this->setSelectedRecordsFilter('')),
             ]);
+    }
+
+    /** @internal Synchronize a widget's reconstructed page without registering toolbar actions. */
+    #[Unexposed]
+    public function syncWidgetSelectedRecords(mixed $ids, bool $initial): void
+    {
+        if ($initial) {
+            $this->configureSelectedRecordsQuery();
+        }
+
+        if ($this->filterIds !== $ids) {
+            $this->filterIds = $ids;
+            $this->flushCachedTableRecords();
+        }
+    }
+
+    private function configureSelectedRecordsQuery(): void
+    {
+        $this->getTable()->modifyQueryUsing(fn (Builder $query): Builder => $this->applySelectedRecordsFilter($query));
     }
 
     private function setSelectedRecordsFilter(string $ids): void

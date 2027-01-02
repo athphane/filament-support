@@ -92,7 +92,20 @@ Keep new behavior opt-in throughout v1. Each package feature needs usage example
 - [x] **Override precedence.** Preserve application defaults and individual overrides and document Filament setup order.
 - [x] **Scoped caching.** Compare v1.8.0, lazy and cached variants. Check memory, SQL, timing and callback counts without sharing record state.
 - [x] **Modal fallback.** Allow an optional submit icon when no trigger icon is available.
-- [ ] **Release v1.8.1.** Verify the compatibility matrix and release archive.
+- [x] **Release v1.8.1.** Published after the 12 CI jobs passed and the archive was verified.
+
+## v1.9.0 — Reusable table state and record actions
+
+- [x] **Saved table views.** Scope named views by user, panel, tenant and resource. Test stale filters and migration from existing storage.
+- [x] **Authorized resource links.** Check pages and policies on every resolution and preserve legacy URL behavior.
+- [x] **External links.** Normalize domains and HTTP(S) URLs on text entries and columns. Leave invalid values as plain text.
+- [x] **Relationship filters.** Preload searchable options with native relationship constraints, multiple selection and opt-out.
+- [x] **Widget selection.** Carry selected IDs alongside native table state without rebuilding toolbar actions.
+- [x] **Notification actions.** Serialize record links with policy checks, explicit URLs and overridable presentation.
+- [x] **Activity relations.** Display optional causer and subject links without requiring an activity log dependency.
+- [x] **Avatar uploads.** Keep private visibility, image type restrictions and per-field overrides.
+- [x] **Benchmark and validate.** Recorded [all eight benchmarks](tests/Benchmarks/README.md) and verified the package with Pest, Pint and PHPStan.
+- [ ] **Release v1.9.0.** Verify the compatibility matrix and release archive before publication.
 
 ## Dependency maintenance
 

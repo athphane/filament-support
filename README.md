@@ -9,7 +9,7 @@ Helper traits, base component configs, and shared utilities for Filament.
 
 ## Installation
 
-Version 1.7 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
+Version 1.9 requires PHP 8.3+, Laravel 12 or 13, and Filament 5.12.7 or later in the 5.x series.
 
 You can install the package via composer:
 
@@ -172,6 +172,37 @@ class ListInvoices extends ListRecords
 
 Select rows and choose **Filter selected records** to share a link such as `?filter_ids=12,34`. The existing resource query and table filters still apply. Clearing the selection removes just the ID restriction. Malformed or oversized selections return no rows. The default limit is 100 keys. Override `protected function getSelectedRecordsFilterLimit(): int` to adjust it. Account for URL length when using UUIDs.
 
+### Selected records in widgets
+
+On a list page, use both `HasSelectedRecordsFilter` and `Athphane\FilamentSupport\Tables\Concerns\ExposesFilteredTableToWidgets`. On its widget, use the following trait. These traits include Filament’s native widget bridge, so remove the original `ExposesTableToWidgets` and `InteractsWithPageTable` imports and any manual `filterIds` forwarding.
+
+```php
+use Athphane\FilamentSupport\Widgets\Concerns\InteractsWithFilteredPageTable;
+use Filament\Widgets\StatsOverviewWidget;
+use Filament\Widgets\StatsOverviewWidget\Stat;
+
+class InvoiceStats extends StatsOverviewWidget
+{
+    use InteractsWithFilteredPageTable;
+
+    protected function getTablePage(): string
+    {
+        return ListInvoices::class;
+    }
+
+    protected function getStats(): array
+    {
+        return [Stat::make('Invoices', $this->getPageTableQuery()->count())];
+    }
+}
+```
+
+The widget keeps the page’s existing query, filters and searches. It applies the same ID limit and validation without adding toolbar actions to the reconstructed table.
+
+### Saved table views
+
+Add `Athphane\FilamentSupport\Tables\Concerns\HasSavedTableViews` to a list page and include `$this->savedViewsAction()` in its header actions. Users can save named filters, searches, sorting, page size and the active tab. Restoring a view clears selected records. See the [setup and skeleton migration guide](SAVED_VIEWS.md) for the optional table, custom model and ownership rules. No migration runs automatically.
+
 ### Chart datasets
 
 Pass the result of one grouped query to `ChartData` in your widget’s `getData()`. Labels and counts stay in input order. Background and border palettes cycle independently. Omit `palette()` to keep Chart.js defaults.
@@ -309,6 +340,44 @@ $table
 
 These actions open the full resource page in a new tab. Use `openUrlInNewTab(false)` for same-tab navigation. Use `make('new-invoice')->resource(InvoiceResource::class)` to give an action a distinct name. The target resource controls access and must expose the requested page. Validate prefilled query parameters in the destination application.
 
+### Authorized record and notification links
+
+```php
+use Athphane\FilamentSupport\Actions\NotificationRecordAction;
+use Athphane\FilamentSupport\Support\ResourceUrlResolver;
+use Filament\Notifications\Notification;
+
+$url = ResourceUrlResolver::for($invoice)->view()->fallbackToEdit()->resolve();
+
+Notification::make()->title('Invoice ready')->actions([
+    NotificationRecordAction::make('invoice')->forRecord($invoice)->markAsRead(),
+])->send();
+```
+
+The resolver checks resource access, the requested page and its record policy. It returns `null` when unavailable. Use `resource(InvoiceResource::class)` to choose a resource or `parameters(['parentRecord' => $project])` for nested routes. Models using `FilamentAdminUrls` can call `getAuthorizedAdminUrl('view')`. The existing `getAdminUrl()` keeps its original edit fallback.
+
+Notification buttons default to view, open a new tab and close the notification. Pass a configured resolver to `forRecord()` for fallback behavior or supply an authorized HTTP(S) or root-relative URL with `url()`. Missing links disappear. Authorization runs for the active user and panel during serialization. For queues or other recipients, authorize the recipient explicitly and enforce access again at the destination.
+
+### External links and activity details
+
+```php
+use Athphane\FilamentSupport\Infolists\Components\ActivityRelationSection;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Tables\Columns\TextColumn;
+
+TextColumn::make('website')->externalLink();
+TextEntry::make('company')->externalLink(fn ($record) => $record->website);
+
+ActivityRelationSection::make('causer')
+    ->label('Performed by')
+    ->recordLabelUsing(fn ($user) => $user->name)
+    ->logsUrlUsing(fn ($user, $activity) => $user->authorizedLogsUrl());
+```
+
+The table and infolist modifiers add `externalLink()` unless an existing macro owns the name. Bare domains use HTTPS. Valid HTTP(S) links open in a new tab with a trailing icon. Invalid values stay plain. Keep URL callbacks inexpensive since Filament can evaluate them for both the link and its icon.
+
+Use `causer`, `subject` or another relation with matching `_type` and `_id` attributes. The section preserves those attributes after deletion and links the name only when the view page is authorized. Eager load related models for lists. The optional logs callback should check access in the app and return a URL or null. No activity log package is required.
+
 ### Website and preview links
 
 ```php
@@ -326,6 +395,18 @@ ViewOnWebsiteAction::make()
 Omit `previewUrl()` for a public link only. Missing or invalid destinations disable the action. The selected URL callback runs on demand and the label switches between “View on Website” and “Preview on Website”. Use HTTP(S) URLs or root-relative paths. Keep publication checks, preview authorization and signature verification in your application.
 
 ### Components
+
+#### Relationship filters
+
+```php
+use Athphane\FilamentSupport\Tables\Filters\RelationshipSelectFilter;
+
+RelationshipSelectFilter::make('company')
+    ->relationship('company', 'name', fn ($query) => $query->where('active', true))
+    ->multiple();
+```
+
+The filter enables search and preloading. Use `preload(false)` for large option lists. Filament handles relationship constraints and selection.
 
 #### Relationship selects and money inputs
 
@@ -415,10 +496,12 @@ Use these fields with a model that implements Spatie’s `HasMedia` contract. Th
 use Athphane\FilamentSupport\Forms\Components\AdditionalDocuments;
 use Athphane\FilamentSupport\Forms\Components\DocumentUpload;
 use Athphane\FilamentSupport\Forms\Components\GalleryUpload;
+use Athphane\FilamentSupport\Forms\Components\AvatarUpload;
 use Athphane\FilamentSupport\Forms\Components\ImageUpload;
 use Athphane\FilamentSupport\Forms\Components\MediaUpload;
 
 MediaUpload::make('attachment')->collection('files');
+AvatarUpload::make('avatar')->collection('avatars');
 ImageUpload::make('cover')->maxSize(2048);
 GalleryUpload::make('photos')->maxFiles(6);
 DocumentUpload::make('proof')->disk('vault')->downloadable(false);
@@ -429,6 +512,7 @@ AdditionalDocuments::make('supporting_files')->collection(fn (): string => 'evid
 | Field | Accepted files by default | Limits and layout |
 | --- | --- | --- |
 | `MediaUpload` | No additional MIME restriction | Single, 10 MiB |
+| `AvatarUpload` | Same allowlist as `ImageUpload` | Private, full-width avatar, 5 MiB. Override with `visibility()` or `maxSize()` |
 | `ImageUpload` | JPEG, PNG, WebP | Single, 5 MiB |
 | `GalleryUpload` | Same as images | Reorderable grid, up to 10 images, 5 MiB each |
 | `DocumentUpload` | PDF, JPEG, PNG | Single, 10 MiB |

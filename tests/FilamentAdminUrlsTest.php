@@ -14,5 +14,6 @@ it('skips admin URLs for models that disable them', function (): void {
         }
     };
 
-    expect($model->getAdminUrl())->toBeNull();
+    expect($model->getAdminUrl())->toBeNull()
+        ->and($model->getAuthorizedAdminUrl())->toBeNull();
 });

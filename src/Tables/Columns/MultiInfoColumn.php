@@ -2,6 +2,7 @@
 
 namespace Athphane\FilamentSupport\Tables\Columns;
 
+use Athphane\FilamentSupport\Support\ResourceUrlResolver;
 use Closure;
 use Filament\Facades\Filament;
 use Filament\Resources\Resource as FilamentResource;
@@ -13,7 +14,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Routing\Exceptions\UrlGenerationException;
 use InvalidArgumentException;
 use ReflectionMethod;
 
@@ -79,33 +79,13 @@ class MultiInfoColumn extends Column
     /** @param class-string<FilamentResource> $resource */
     protected function relationshipUrl(string $resource, Model $model, ?string $page): ?string
     {
-        if ($page === null || ! $resource::canAccess()) {
+        if ($page === null) {
             return null;
         }
 
-        $attribute = $resource::getRecordRouteKeyName();
-        $key = $attribute === null ? $model->getRouteKey() : $model->getAttribute($attribute);
-        if (blank($key)) {
-            return null;
-        }
-
-        if ($page === 'edit' && (! $resource::hasPage('edit') || ! $resource::canEdit($model))) {
-            if (! $this->viewWhenEditDenied) {
-                return null;
-            }
-            $page = 'view';
-        }
-
-        if ($page === 'view' && (! $resource::hasPage('view') || ! $resource::canView($model))) {
-            return null;
-        }
-
-        try {
-            return $resource::getUrl($page, ['record' => $key]);
-        } catch (UrlGenerationException) {
-            // A nested resource may also require a parent key that this row cannot supply.
-            return null;
-        }
+        return ResourceUrlResolver::resolveForResource(
+            $resource, $model, $page, $this->viewWhenEditDenied && $page === 'edit' ? 'view' : null,
+        );
     }
 
     /** Select the display attribute for each related record. */

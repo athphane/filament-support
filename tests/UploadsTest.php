@@ -2,6 +2,7 @@
 
 use Asmit\FilamentUpload\FilamentUploadServiceProvider;
 use Athphane\FilamentSupport\Forms\Components\AdditionalDocuments;
+use Athphane\FilamentSupport\Forms\Components\AvatarUpload;
 use Athphane\FilamentSupport\Forms\Components\DocumentUpload;
 use Athphane\FilamentSupport\Forms\Components\GalleryUpload;
 use Athphane\FilamentSupport\Forms\Components\ImageUpload;
@@ -211,3 +212,20 @@ it('renders the optional viewer around the native upload', function (): void {
     expect($default->toHtml())->toContain('advancedFileUpload(', 'pdfPreviewHeight: 400', 'const height = 400;', 'pdfToolbar: false', 'pdfZoom: 100', 'filepond-pdf', 'data.proof')
         ->and($custom->toHtml())->toContain('pdfPreviewHeight: 600', 'const height = 600;', 'pdfToolbar: true', 'pdfZoom: 125', 'data.additional_documents');
 })->skip(! class_exists(FilamentUploadServiceProvider::class), 'Install asmit/filament-upload to test rendering.');
+
+it('keeps avatars private and restores the configured image allowlist after avatar setup', function (): void {
+    config(['filament-support.uploads.images.mime_types' => ['image/png'],
+        'filament-support.uploads.images.max_size' => 2048,
+        'filesystems.disks.public.visibility' => 'public']);
+    $avatar = AvatarUpload::make('photo')->disk('public');
+    expect($avatar->isAvatar())->toBeTrue()
+        ->and($avatar->getVisibility())->toBe('private')
+        ->and($avatar->getCollection())->toBe('photo')
+        ->and($avatar->getAcceptedFileTypes())->toBe(['image/png'])
+        ->and($avatar->getMaxSize())->toBe(2048);
+
+    $avatar->visibility('public')->collection('avatars')->maxSize(500);
+    expect($avatar->getVisibility())->toBe('public')
+        ->and($avatar->getCollection())->toBe('avatars')
+        ->and($avatar->getMaxSize())->toBe(500);
+});

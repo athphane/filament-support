@@ -23,9 +23,8 @@ class FilamentSupportServiceProvider extends PackageServiceProvider
         $package
             ->name('filament-support')
             ->hasConfigFile()
+            ->hasMigration('create_filament_saved_views_table')
             ->hasViews();
-        // ->hasMigration('create_filament_support_table')
-        // ->hasCommand(FilamentSupportCommand::class)
     }
 
     public function registeringPackage(): void

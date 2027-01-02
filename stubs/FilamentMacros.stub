@@ -20,7 +20,10 @@ class Textarea extends Field {}
 
 namespace Filament\Infolists\Components;
 
-/** @method $this enum() */
+/**
+ * @method $this enum()
+ * @method $this externalLink(string|\Closure|null $url = null)
+ */
 class TextEntry {}
 
 namespace Filament\Schemas\Components\Tabs;
@@ -35,6 +38,9 @@ namespace Filament\Tables\Columns;
 
 /** @method $this hiddenOnRelationManager(string|array<string> $relationManager) */
 class Column {}
+
+/** @method $this externalLink(string|\Closure|null $url = null) */
+class TextColumn extends Column {}
 
 namespace Filament\Tables\Columns\Summarizers;
 

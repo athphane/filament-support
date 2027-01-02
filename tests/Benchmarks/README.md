@@ -12,7 +12,7 @@ The edit fixture performs an indexed existence query per policy check. It still 
 
 ## Reproduce
 
-From a checkout with dependencies installed and the v1.6.0, v1.7.0 and v1.8.0 tags available, run these commands from the repository root.
+From a checkout with dependencies installed and the v1.6.0, v1.7.0, v1.8.0 and v1.8.1 tags available, run these commands from the repository root.
 
 ```sh
 bash tests/Benchmarks/prepare.sh
@@ -57,3 +57,23 @@ Run `bash tests/Benchmarks/prepare.sh` then `vendor/bin/pest tests/Benchmarks/Ac
 | Explicit icon with unused SQL fallback | 16.802 | 7.468 | 7.045 | 691544 | 651864 | 498720 |
 
 All values are local medians. Peak memory measures incremental PHP allocation above a warmed process, excluding pre-existing caches. In the synthetic fallback scenario the grouped callback runs a SQLite `select 1`. The released version made 100 calls and queries. Both new variants made zero. No other scenario issued SQL. Lazy resolution accounts for most of that gain. Caching reduces construction and allocation costs. Live alias resolution adds about one microsecond per prebuilt Edit lookup in this run. Ordinary modal footers also took longer than v1.8.0. Small timing differences can vary by run.
+
+## v1.9.0 table state, links and components
+
+Run `bash tests/Benchmarks/prepare.sh` and then `vendor/bin/pest tests/Benchmarks/TableState.php`. The script loads the actual v1.8.1 column in a separate namespace. The widget baseline reproduces the Isles pattern of manually booting the selection trait on a fresh Filament page. Both use the same four-row fixture, visibility scope and ID restriction. The column resolves 200 relationships across 100 preloaded rows, with 100 edit links, 50 view fallbacks and 50 denied links. The fixture uses in-memory policies.
+
+Local results with Laravel 13.49.0, Filament 5.12.7 and in-memory SQLite. Each number is the median of five run medians, each with three warmups and 21 timed samples. Paired cases alternate order. The test checks outputs on every pass, counts SQL separately and writes the latest samples to `build/benchmark/table-state.json`.
+
+| Work | Baseline | v1.9.0 | SQL per sample |
+| --- | ---: | ---: | ---: |
+| Reconstruct widget and fetch selected IDs | 2.426 ms | 2.352 ms | 1 each |
+| Resolve two links per row for 100 rows | 8.288 ms | 8.442 ms | 0 each |
+| Replace a changed saved view | — | 0.764 ms | 2 |
+| Restore a saved view on a mounted page | — | 0.433 ms | 1 |
+| Resolve 100 external links and icons | — | 2.138 ms | 0 |
+| Build 100 avatar fields and read visibility | — | 5.290 ms | 0 |
+| Build 100 relationship filter fields without fetching options | — | 5.576 ms | 0 |
+| Serialize 100 notifications with authorized links | — | 21.417 ms | 0 |
+| Build 100 activity sections and resolve names and links | — | 23.256 ms | 0 |
+
+Widget setup took 3.1% less time and avoided constructing toolbar actions. The shared link resolver took 1.9% more time, about 0.15 ms across 100 rows. Neither changed the query count. New operations have no released package baseline. These measurements exclude browser rendering, network and production database latency. Application policies, callbacks and lazy-loaded relations can add queries.

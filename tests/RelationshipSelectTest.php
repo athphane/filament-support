@@ -3,9 +3,12 @@
 namespace Athphane\FilamentSupport\Tests;
 
 use Athphane\FilamentSupport\Forms\Components\RelationshipSelect;
+use Athphane\FilamentSupport\Tables\Filters\RelationshipSelectFilter;
+use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema as FormSchema;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -92,4 +95,31 @@ it('preserves native multiple selections and search column overrides', function 
     expect($field->isMultiple())->toBeTrue()
         ->and($field->getSearchColumns())->toBe(['title', 'code'])
         ->and($field->preload(false)->isPreloaded())->toBeFalse();
+});
+
+it('scopes preloaded relationship filters and supports native multiple and remote search', function (): void {
+    Schema::create('select_companies', function (Blueprint $table): void {
+        $table->id();
+        $table->string('name');
+        $table->boolean('active');
+    });
+    SelectCompany::query()->insert([
+        ['name' => 'Example A', 'active' => true],
+        ['name' => 'Example B', 'active' => false],
+    ]);
+
+    $table = Table::make(new ListRecords)
+        ->query(SelectProject::query());
+    $filter = RelationshipSelectFilter::make('company')
+        ->table($table)
+        ->relationship('company', 'name', fn (Builder $query): Builder => $query->where('active', true));
+    $field = $filter->getFormField()->container(FormSchema::make())->model(SelectProject::class);
+    expect($field->isSearchable())->toBeTrue()
+        ->and($field->isPreloaded())->toBeTrue()
+        ->and($field->getOptions())->toBe([1 => 'Example A']);
+
+    $remote = $filter->multiple()->preload(false)->getFormField()->container(FormSchema::make())->model(SelectProject::class);
+    expect($remote->isMultiple())->toBeTrue()
+        ->and($remote->isPreloaded())->toBeFalse()
+        ->and($remote->getSearchResults('Example'))->toBe([1 => 'Example A']);
 });

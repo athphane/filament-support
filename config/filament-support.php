@@ -1,6 +1,7 @@
 <?php
 
 use Athphane\FilamentSupport\Support\ActionDefaults;
+use Athphane\FilamentSupport\Support\SavedViews\SavedView;
 use Filament\Support\Enums\IconPosition;
 
 return [
@@ -18,6 +19,11 @@ return [
         'icons' => ActionDefaults::ICONS,
         'forms' => ActionDefaults::FORMS,
         'modals' => ActionDefaults::MODALS,
+    ],
+
+    'saved_views' => [
+        'model' => SavedView::class,
+        'legacy_panel' => null,
     ],
 
     'uploads' => [

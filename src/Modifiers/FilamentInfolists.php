@@ -2,7 +2,9 @@
 
 namespace Athphane\FilamentSupport\Modifiers;
 
+use Athphane\FilamentSupport\Support\ExternalLink;
 use BackedEnum;
+use Closure;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Support\Contracts\HasLabel;
 use UnitEnum;
@@ -11,6 +13,14 @@ class FilamentInfolists
 {
     public static function call(): void
     {
+        if (! TextEntry::hasMacro('externalLink')) {
+            TextEntry::macro('externalLink', function (string|Closure|null $url = null): TextEntry {
+                ExternalLink::apply($this, $url);
+
+                return $this;
+            });
+        }
+
         TextEntry::configureUsing(function (TextEntry $component) {
             return $component
                 ->label(str($component->getLabel())->title());

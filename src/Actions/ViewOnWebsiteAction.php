@@ -2,6 +2,7 @@
 
 namespace Athphane\FilamentSupport\Actions;
 
+use Athphane\FilamentSupport\Support\SafeUrl;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
@@ -88,14 +89,6 @@ class ViewOnWebsiteAction extends Action
 
         $url = $this->isPreview() ? $this->evaluate($this->previewUrl) : parent::getUrl();
 
-        if (! is_string($url) || str_contains($url, '\\') || preg_match('/[[:cntrl:]]/', $url)) {
-            return null;
-        }
-
-        if (str_starts_with($url, '/')) {
-            return str_starts_with($url, '//') ? null : $url;
-        }
-
-        return preg_match('~^https?://~i', $url) && filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
+        return is_string($url) ? SafeUrl::resolve($url) : null;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Athphane\FilamentSupport\Traits;
 
+use Athphane\FilamentSupport\Support\ResourceUrlResolver;
 use Filament\Facades\Filament;
 
 trait FilamentAdminUrls
@@ -37,6 +38,16 @@ trait FilamentAdminUrls
         }
 
         return $modelResource::getUrl($action, ['record' => $this]);
+    }
+
+    /** Require permission for the requested record page without an implicit fallback. */
+    public function getAuthorizedAdminUrl(string $action = 'view'): ?string
+    {
+        if ($this->disableAdminUrlGeneration() || ! in_array($action, ['view', 'edit'], true)) {
+            return null;
+        }
+
+        return ResourceUrlResolver::for($this)->page($action)->resolve();
     }
 
     /**

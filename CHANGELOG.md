@@ -2,6 +2,14 @@
 
 All notable changes to `filament-support` will be documented in this file.
 
+## v1.9.0 - 2027-01-03
+
+- Save named table views with optional storage and restore validated state within user, panel, tenant and resource boundaries.
+- Sync selected record filters with page widgets and add searchable, preloaded relationship filters.
+- Resolve authorized view and edit links for records and notification buttons.
+- Add external links to text columns and entries, plus activity relation sections with optional log links.
+- Add private avatar uploads that preserve the configured image allowlist.
+
 ## v1.8.1 - 2027-01-01
 
 - Resolve icons according to the rendered action view, including button groups and table dropdowns.

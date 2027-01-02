@@ -22,6 +22,11 @@ parameters:
         - tests/ResourceHelpersTest.php
         - tests/TableFiltersTest.php
         - tests/TableIntegrationTest.php
+        - tests/Fixtures
+        - tests/ResourceUrlResolverTest.php
+        - tests/SavedTableViewsTest.php
+        - tests/ExternalLinkTest.php
+        - tests/ActivityRelationSectionTest.php
         - tests/MultiInfoColumnTest.php
         - tests/ResourceActionsTest.php
         - tests/SlugInputTest.php
