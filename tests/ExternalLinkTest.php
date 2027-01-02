@@ -25,7 +25,7 @@ it('links individual raw website values without changing their displayed format'
         expect($target->getUrl($bad))->toBeNull()
             ->and($target->getIcon($bad))->toBeNull();
     }
-})->with([TextEntry::class, TextColumn::class]);
+})->with(['entry' => [TextEntry::class], 'column' => [TextColumn::class]]);
 
 it('evaluates optional link targets with Filament context and respects later overrides', function (string $type): void {
     $user = (new User)->forceFill(['website' => 'example.org']);
@@ -39,4 +39,4 @@ it('evaluates optional link targets with Filament context and respects later ove
         ->and($target->shouldOpenUrlInNewTab())->toBeFalse()
         ->and($target->externalLink('https://example.org')->getUrl('Name'))->toBe('https://example.org')
         ->and($target->externalLink(fn () => null)->getUrl('example.org'))->toBeNull();
-})->with([TextEntry::class, TextColumn::class]);
+})->with(['entry' => [TextEntry::class], 'column' => [TextColumn::class]]);
